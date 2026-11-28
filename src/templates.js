@@ -1072,8 +1072,8 @@ export function privacyPage({ lang, origin }) {
             'फ़ीडबैक फ़ॉर्म: आपके द्वारा भेजे गए नाम, ईमेल (वैकल्पिक), प्रकार और संदेश, ताकि हम उन्हें पढ़ और उन पर कार्रवाई कर सकें। हटाए जाने तक ये रखे जाते हैं।',
           ],
           [
-            'Booking and provider forms: the name, phone or email, and the details you send through the Work with us pages. We use them only to reply to your request, and they are kept until we remove them.',
-            'बुकिंग और प्रदाता फ़ॉर्म: आपका नाम, फ़ोन या ईमेल, और Work with us पृष्ठों पर भेजा गया विवरण। इनका उपयोग केवल आपके अनुरोध का उत्तर देने के लिए होता है, और हटाए जाने तक रखे जाते हैं।',
+            'Booking and provider forms: the name, phone or email, and the details you send through the Online Verified Consultations pages. We use them only to reply to your request, and they are kept until we remove them.',
+            'बुकिंग और प्रदाता फ़ॉर्म: आपका नाम, फ़ोन या ईमेल, और ऑनलाइन सत्यापित परामर्श पृष्ठों पर भेजा गया विवरण। इनका उपयोग केवल आपके अनुरोध का उत्तर देने के लिए होता है, और हटाए जाने तक रखे जाते हैं।',
             'Language choice: a cookie named pp-lang remembers whether you chose Hindi or English. It holds no personal details.',
             'भाषा का चुनाव: pp-lang नाम की एक कुकी याद रखती है कि आपने हिंदी या अंग्रेज़ी चुनी है। इसमें कोई व्यक्तिगत जानकारी नहीं है।',
           ],
@@ -1996,7 +1996,7 @@ export function servicesPage({ origin, sent = false, values = {}, errors = {} })
   const errBox = Object.keys(errors).length ? '<div class="svc-alert" role="alert">Please check the highlighted fields.</div>' : '';
   const options = SERVICES.map((svc) => '<option value="' + svc.id + '"' + (values.service === svc.id ? ' selected' : '') + '>' + e(svc.name) + '</option>').join('');
   const body =
-    '<header class="page-head"><p class="eyebrow">Work with us</p><h1>Book a pandit or astrologer</h1>' +
+    '<header class="page-head"><p class="eyebrow">Online Verified Consultations</p><h1>Book a verified pandit or astrologer</h1>' +
     '<p class="lede">Choose a live online session, or request a pooja led by a pandit. Tell us what you need and we will confirm a time.</p></header>' +
     '<section class="svc-grid" aria-label="Services">' + cards + '</section>' +
     '<p class="svc-disclaimer">' + e(SVC_DISCLAIMER) + '</p>' +
@@ -2014,14 +2014,14 @@ export function servicesPage({ origin, sent = false, values = {}, errors = {} })
     '<label class="svc-check"><input type="checkbox" name="consent" value="yes"> I agree to be contacted about this request.</label>' + (errors.consent ? '<p class="svc-err">' + e(errors.consent) + '</p>' : '') +
     '<button type="submit" class="svc-btn">Send my request</button></form></section>' +
     '<p class="svc-join">Are you a pandit or astrologer? <a href="/services/join">Join as a provider</a>.</p>';
-  return svcPage({ origin, path: '/services', title: 'Book a Pandit or Astrologer Online · Poojapathvala', description: 'Request an online pandit video session, an astrology session, or a pooja led over video. Confirmed by our team.', body });
+  return svcPage({ origin, path: '/services', title: 'Online Verified Consultations: Book a Pandit or Astrologer · Poojapathvala', description: 'Request an online pandit video session, an astrology session, or a pooja led over video. Confirmed by our team.', body });
 }
 export function joinPage({ origin, sent = false, values = {}, errors = {} }) {
   const notice = sent ? '<div class="svc-ok" role="status">Thank you. We will review your details and contact you.</div>' : '';
   const errBox = Object.keys(errors).length ? '<div class="svc-alert" role="alert">Please check the highlighted fields.</div>' : '';
   const checks = SERVICES.map((svc) => '<label class="svc-check"><input type="checkbox" name="service_' + svc.id + '" value="yes"' + ((values.services || []).includes(svc.id) ? ' checked' : '') + '> ' + e(svc.name) + '</label>').join('');
   const body =
-    '<header class="page-head"><p class="eyebrow">Work with us</p><h1>Join as a pandit or astrologer</h1>' +
+    '<header class="page-head"><p class="eyebrow">Online Verified Consultations</p><h1>Join as a verified pandit or astrologer</h1>' +
     '<p class="lede">Tell us about your training and the services you offer. We review each application before any booking is shared with you.</p></header>' +
     '<section class="svc-card"><p class="svc-disclaimer">Providers keep 80% of each booking fee. We keep 20% to cover the platform. Online payments will be introduced later, and we will tell you before that happens.</p></section>' +
     notice + errBox +
@@ -2036,5 +2036,5 @@ export function joinPage({ origin, sent = false, values = {}, errors = {} }) {
     '<fieldset class="svc-fieldset"><legend>Services you offer</legend>' + checks + (errors.services ? '<p class="svc-err">' + e(errors.services) + '</p>' : '') + '</fieldset>' +
     '<label class="svc-check"><input type="checkbox" name="consent" value="yes"> The details above are correct, and I agree to be contacted.</label>' + (errors.consent ? '<p class="svc-err">' + e(errors.consent) + '</p>' : '') +
     '<button type="submit" class="svc-btn">Send my application</button></form></section>';
-  return svcPage({ origin, path: '/services/join', title: 'Join as a Pandit or Astrologer · Poojapathvala', description: 'Apply to offer online pandit sessions, astrology sessions and poojas through Poojapathvala.', body });
+  return svcPage({ origin, path: '/services/join', title: 'Join as a Verified Pandit or Astrologer · Poojapathvala', description: 'Apply to offer online pandit sessions, astrology sessions and poojas through Poojapathvala.', body });
 }
