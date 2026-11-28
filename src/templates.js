@@ -9,6 +9,7 @@ import { activeAffiliates, AFFILIATES } from './affiliates.js';
 import { moonInfo } from './moon.js';
 import { GITA_VERSES, EMOTIONS, verseById } from './geeta.js';
 import { angelBySlug, moonLeafBySlug, MOON_LEAVES, ANGEL_NUMBERS } from './leaves.js';
+import { SERVICES } from './services.js';
 import { CAPSULES, CAPSULE_GROUPS, capsuleSlug, capsuleIndexBySlug } from './emotions.js';
 
 // A small, fixed 300x250 ad box. The slot is filled by app.js.
@@ -722,6 +723,10 @@ function feedbackCard(record) {
 function feedbackSection(feedback) {
   return (
     '<section class="collections" aria-labelledby="feedback-title">' +
+    '<div class="collections-head"><h2>Booking requests (' + bookings.length + ')</h2></div>' +
+    adminRows(bookings, [['name', 'Name'], ['contact', 'Contact'], ['service', 'Service'], ['date', 'Date'], ['time', 'Time'], ['language', 'Language'], ['notes', 'Notes']]) +
+    '<div class="collections-head"><h2>Provider applications (' + providers.length + ')</h2></div>' +
+    adminRows(providers, [['name', 'Name'], ['contact', 'Contact'], ['city', 'City'], ['languages', 'Languages'], ['services', 'Services'], ['experience', 'Experience']]) +
     '<div class="collections-head"><h2 id="feedback-title">Feedback (' + feedback.length + ')</h2></div>' +
     (feedback.length
       ? '<div class="collection-grid">' + feedback.map(feedbackCard).join('') + '</div>'
@@ -733,7 +738,11 @@ function feedbackSection(feedback) {
 
 const ADMIN_LANG = 'en';
 
-export function adminPage({ origin, feedback = [] }) {
+function adminRows(items, cols) {
+  if (!items.length) return '<p class="lede">Nothing yet.</p>';
+  return '<ul class="admin-list">' + items.slice(0, 100).map((r) => '<li>' + cols.map(([k, label]) => '<strong>' + e(label) + ':</strong> ' + e(Array.isArray(r[k]) ? r[k].join(', ') : (r[k] || '—'))).join(' · ') + ' <small>' + e(r.createdAt || '') + '</small></li>').join('') + '</ul>';
+}
+export function adminPage({ origin, feedback = [], bookings = [], providers = [] }) {
   const body =
     '<header class="admin-top">' +
     '<div><p class="eyebrow">Admin</p><h1>Reader feedback</h1>' +
@@ -1063,6 +1072,8 @@ export function privacyPage({ lang, origin }) {
             'फ़ीडबैक फ़ॉर्म: आपके द्वारा भेजे गए नाम, ईमेल (वैकल्पिक), प्रकार और संदेश, ताकि हम उन्हें पढ़ और उन पर कार्रवाई कर सकें। हटाए जाने तक ये रखे जाते हैं।',
           ],
           [
+            'Booking and provider forms: the name, phone or email, and the details you send through the Work with us pages. We use them only to reply to your request, and they are kept until we remove them.',
+            'बुकिंग और प्रदाता फ़ॉर्म: आपका नाम, फ़ोन या ईमेल, और Work with us पृष्ठों पर भेजा गया विवरण। इनका उपयोग केवल आपके अनुरोध का उत्तर देने के लिए होता है, और हटाए जाने तक रखे जाते हैं।',
             'Language choice: a cookie named pp-lang remembers whether you chose Hindi or English. It holds no personal details.',
             'भाषा का चुनाव: pp-lang नाम की एक कुकी याद रखती है कि आपने हिंदी या अंग्रेज़ी चुनी है। इसमें कोई व्यक्तिगत जानकारी नहीं है।',
           ],
@@ -1963,4 +1974,67 @@ export function meditationPage({ origin }) {
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   });
+}
+
+// ---- Work with us: service page, booking form, and provider sign-up ----
+const SVC_DISCLAIMER = 'Sessions are for guidance and reflection. They are not medical, legal or financial advice. We confirm availability and price by email or phone. No payment is taken on this page yet.';
+function field(id, label, value, opts = {}) {
+  const err = opts.error ? '<p class="svc-err" id="' + id + '-err">' + e(opts.error) + '</p>' : '';
+  const input = opts.textarea
+    ? '<textarea id="' + id + '" name="' + id + '" rows="' + (opts.rows || 4) + '" maxlength="' + (opts.max || 1000) + '">' + e(value || '') + '</textarea>'
+    : '<input id="' + id + '" name="' + id + '" type="' + (opts.type || 'text') + '" value="' + e(value || '') + '"' + (opts.required ? ' required' : '') + (opts.placeholder ? ' placeholder="' + e(opts.placeholder) + '"' : '') + '>';
+  return '<div class="svc-field"><label for="' + id + '">' + e(label) + (opts.required ? ' <span aria-hidden="true">*</span>' : '') + '</label>' + input + err + '</div>';
+}
+function svcPage({ origin, path, title, description, body }) {
+  return layout({ lang: 'en', origin, path, title, description, body, showLangToggle: false, extraCss: ['/services.css'] });
+}
+export function servicesPage({ origin, sent = false, values = {}, errors = {} }) {
+  const cards = SERVICES.map((svc) =>
+    '<article class="svc-card"><h2>' + e(svc.name) + '</h2><p>' + e(svc.desc) + '</p>' +
+    '<a class="svc-link" href="#book">Request this service</a></article>').join('');
+  const notice = sent ? '<div class="svc-ok" role="status">Thank you. We have your request and will reply by phone or email.</div>' : '';
+  const errBox = Object.keys(errors).length ? '<div class="svc-alert" role="alert">Please check the highlighted fields.</div>' : '';
+  const options = SERVICES.map((svc) => '<option value="' + svc.id + '"' + (values.service === svc.id ? ' selected' : '') + '>' + e(svc.name) + '</option>').join('');
+  const body =
+    '<header class="page-head"><p class="eyebrow">Work with us</p><h1>Book a pandit or astrologer</h1>' +
+    '<p class="lede">Choose a live online session, or request a pooja led by a pandit. Tell us what you need and we will confirm a time.</p></header>' +
+    '<section class="svc-grid" aria-label="Services">' + cards + '</section>' +
+    '<p class="svc-disclaimer">' + e(SVC_DISCLAIMER) + '</p>' +
+    notice + errBox +
+    '<section class="svc-card svc-form-card" id="book" aria-labelledby="book-title"><h2 id="book-title">Request a booking</h2>' +
+    '<form method="post" action="/services/book" class="svc-form" novalidate>' +
+    '<div class="svc-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+    field('name', 'Your name', values.name, { required: true, error: errors.name }) +
+    field('contact', 'Phone or email', values.contact, { required: true, error: errors.contact, placeholder: 'So we can reply' }) +
+    '<div class="svc-field"><label for="service">Service <span aria-hidden="true">*</span></label><select id="service" name="service"><option value="">Choose one</option>' + options + '</select>' + (errors.service ? '<p class="svc-err">' + e(errors.service) + '</p>' : '') + '</div>' +
+    field('date', 'Preferred date', values.date, { type: 'date' }) +
+    field('time', 'Preferred time', values.time, { placeholder: 'e.g. evening, after 7 pm' }) +
+    field('language', 'Language', values.language, { placeholder: 'e.g. Hindi, English' }) +
+    field('notes', 'What would you like help with?', values.notes, { textarea: true, rows: 4, max: 1000 }) +
+    '<label class="svc-check"><input type="checkbox" name="consent" value="yes"> I agree to be contacted about this request.</label>' + (errors.consent ? '<p class="svc-err">' + e(errors.consent) + '</p>' : '') +
+    '<button type="submit" class="svc-btn">Send my request</button></form></section>' +
+    '<p class="svc-join">Are you a pandit or astrologer? <a href="/services/join">Join as a provider</a>.</p>';
+  return svcPage({ origin, path: '/services', title: 'Book a Pandit or Astrologer Online · Poojapathvala', description: 'Request an online pandit video session, an astrology session, or a pooja led over video. Confirmed by our team.', body });
+}
+export function joinPage({ origin, sent = false, values = {}, errors = {} }) {
+  const notice = sent ? '<div class="svc-ok" role="status">Thank you. We will review your details and contact you.</div>' : '';
+  const errBox = Object.keys(errors).length ? '<div class="svc-alert" role="alert">Please check the highlighted fields.</div>' : '';
+  const checks = SERVICES.map((svc) => '<label class="svc-check"><input type="checkbox" name="service_' + svc.id + '" value="yes"' + ((values.services || []).includes(svc.id) ? ' checked' : '') + '> ' + e(svc.name) + '</label>').join('');
+  const body =
+    '<header class="page-head"><p class="eyebrow">Work with us</p><h1>Join as a pandit or astrologer</h1>' +
+    '<p class="lede">Tell us about your training and the services you offer. We review each application before any booking is shared with you.</p></header>' +
+    '<section class="svc-card"><p class="svc-disclaimer">Providers keep 80% of each booking fee. We keep 20% to cover the platform. Online payments will be introduced later, and we will tell you before that happens.</p></section>' +
+    notice + errBox +
+    '<section class="svc-card svc-form-card" aria-labelledby="join-title"><h2 id="join-title">Your details</h2>' +
+    '<form method="post" action="/services/join" class="svc-form" novalidate>' +
+    '<div class="svc-hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+    field('name', 'Full name', values.name, { required: true, error: errors.name }) +
+    field('contact', 'Phone or email', values.contact, { required: true, error: errors.contact }) +
+    field('city', 'City', values.city, { required: true, error: errors.city }) +
+    field('languages', 'Languages you speak', values.languages, { required: true, error: errors.languages, placeholder: 'e.g. Hindi, Sanskrit, English' }) +
+    field('experience', 'Training and experience', values.experience, { required: true, textarea: true, rows: 5, max: 500, error: errors.experience }) +
+    '<fieldset class="svc-fieldset"><legend>Services you offer</legend>' + checks + (errors.services ? '<p class="svc-err">' + e(errors.services) + '</p>' : '') + '</fieldset>' +
+    '<label class="svc-check"><input type="checkbox" name="consent" value="yes"> The details above are correct, and I agree to be contacted.</label>' + (errors.consent ? '<p class="svc-err">' + e(errors.consent) + '</p>' : '') +
+    '<button type="submit" class="svc-btn">Send my application</button></form></section>';
+  return svcPage({ origin, path: '/services/join', title: 'Join as a Pandit or Astrologer · Poojapathvala', description: 'Apply to offer online pandit sessions, astrology sessions and poojas through Poojapathvala.', body });
 }

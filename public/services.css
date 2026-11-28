@@ -1,0 +1,18 @@
+.svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.svc-card { background: var(--surface, #fff); border: 1px solid var(--line, #e8e4dc); border-radius: 16px; padding: 1.1rem 1.2rem; margin: 1rem 0; color: var(--ink, #1d1b18); }
+.svc-card h2 { margin: 0 0 .4rem; font-size: 1.05rem; color: var(--ink, #1d1b18); }
+.svc-card p { color: var(--ink, #1d1b18); margin: 0 0 .6rem; line-height: 1.55; }
+.svc-link, .svc-join a { color: var(--accent, #b4532a); font-weight: 600; }
+.svc-disclaimer { font-size: .9rem; color: var(--muted, #5c4d36); border-left: 4px solid var(--accent, #b4532a); padding: .5rem .8rem; }
+.svc-form { display: grid; gap: .8rem; }
+.svc-field { display: grid; gap: .3rem; }
+.svc-field label, .svc-fieldset legend { font-weight: 600; color: var(--ink, #1d1b18); }
+.svc-field input, .svc-field select, .svc-field textarea { font: inherit; padding: .6rem .7rem; border-radius: 10px; border: 1px solid var(--line, #e8e4dc); background: var(--bg, #fbfaf6); color: var(--ink, #1d1b18); width: 100%; box-sizing: border-box; }
+.svc-field input:focus-visible, .svc-field select:focus-visible, .svc-field textarea:focus-visible, .svc-btn:focus-visible { outline: 3px solid var(--accent, #b4532a); outline-offset: 2px; }
+.svc-check { display: flex; gap: .5rem; align-items: center; color: var(--ink, #1d1b18); }
+.svc-fieldset { border: 1px solid var(--line, #e8e4dc); border-radius: 12px; padding: .7rem .9rem; display: grid; gap: .4rem; }
+.svc-btn { font: inherit; font-weight: 700; padding: .75rem 1.2rem; border-radius: 999px; border: 0; background: var(--accent, #b4532a); color: #fff; cursor: pointer; justify-self: start; }
+.svc-err { color: #9b1c1c; font-size: .88rem; margin: 0; font-weight: 600; }
+.svc-alert { color: #9b1c1c; font-weight: 600; }
+.svc-ok { background: #e7f5ea; color: #14532d; border-radius: 12px; padding: .7rem 1rem; font-weight: 600; }
+.svc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

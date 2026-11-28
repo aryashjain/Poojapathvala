@@ -1,6 +1,7 @@
 // Admin: read-only view of reader feedback. Protected by HTTP Basic auth (ADMIN_PASSWORD).
 // Texts are not managed here; they are added to content/ and pushed.
 import { listFeedback } from './feedback.js';
+import { listBookings, listProviders } from './services.js';
 import { html } from './http.js';
 import * as view from './templates.js';
 
@@ -55,5 +56,7 @@ export async function handleAdmin(request, env, url, origin, parts) {
   if (request.method !== 'GET') return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET' } });
 
   const feedback = await listFeedback(env);
-  return html(view.adminPage({ origin, feedback }), 200, 'no-store');
+  const bookings = await listBookings(env);
+  const providers = await listProviders(env);
+  return html(view.adminPage({ origin, feedback, bookings, providers }), 200, 'no-store');
 }

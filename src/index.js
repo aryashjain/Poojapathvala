@@ -9,6 +9,7 @@ import { TAROT_CSS, TAROT_JS } from './tarot-assets.js';
 import { CARDS } from './tarot-data.js';
 import { handleAdmin } from './admin.js';
 import { handleFeedback } from './feedback-route.js';
+import { handleServices } from './services-route.js';
 import { html } from './http.js';
 import * as view from './templates.js';
 import { escapeHtml } from './markdown.js';
@@ -61,6 +62,8 @@ function sitemap(origin, topics) {
     ...ANGEL_NUMBERS.map((a) => ({ loc: origin + '/angel-number/' + a.n })),
     { loc: origin + '/sleep' },
     { loc: origin + '/pranayama' },
+    { loc: origin + '/services' },
+    { loc: origin + '/services/join' },
     { loc: origin + '/meditation' },
     { loc: origin + '/index' },
     { loc: origin + '/geeta-says' },
@@ -99,6 +102,10 @@ export default {
 
     if (parts[0] === 'admin') {
       return handleAdmin(request, env, url, origin, parts);
+    }
+
+    if (parts[0] === 'services' && parts.length <= 2) {
+      return handleServices(request, env, url, origin, parts);
     }
 
     if (parts.length === 1 && parts[0] === 'feedback') {
