@@ -25,7 +25,7 @@ const CAPSULE_COPY = { ...CAPSULE_COPY_1, ...CAPSULE_COPY_2 };
 // Long-form copy under a heading: a list of paragraphs. Empty when a page has none.
 function longCopy(paras, heading = 'About this page') {
   if (!paras || !paras.length) return '';
-  return '<section class="long-copy"><h2>' + e(heading) + '</h2>' +
+  return '<section class="long-copy"><img class="copy-art" src="/art/lotus.svg" width="96" height="48" alt="" aria-hidden="true"><h2>' + e(heading) + '</h2>' +
     paras.map((p) => '<p>' + e(p) + '</p>').join('') + '</section>';
 }
 

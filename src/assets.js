@@ -150,6 +150,7 @@ main { padding: 2.5rem 0 4rem; }
 .ad-box { text-align: center; margin: 2rem 0 0; }
 .long-copy { margin: 2.5rem 0 1rem; max-width: 68ch; }
 .long-copy h2 { font-size: 1.35rem; margin-bottom: .6rem; }
+.long-copy .copy-art { display: block; margin: 0 auto 1rem; opacity: .8; }
 .long-copy p { line-height: 1.75; margin: 0 0 1rem; }
 .num-fig, .moon-fig { text-align: center; margin: 1.5rem auto; }
 .number-art { width: 200px; height: 200px; max-width: 70%; color: currentColor; opacity: .85; }
