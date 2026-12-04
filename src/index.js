@@ -72,7 +72,7 @@ function sitemap(origin, topics) {
   ];
   for (const card of CARDS) entries.push({ loc: origin + '/tarot/card/' + card.id });
   for (const topic of topics) {
-    entries.push({ loc: origin + '/t/' + topic.slug });
+    if (topic.docs.length) entries.push({ loc: origin + '/t/' + topic.slug });
     for (const doc of topic.docs) if (!isPending(doc)) entries.push({ loc: origin + '/t/' + topic.slug + '/' + doc.slug, lastmod: doc.date });
   }
   return (
