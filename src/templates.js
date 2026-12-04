@@ -11,6 +11,56 @@ import { GITA_VERSES, EMOTIONS, verseById } from './geeta.js';
 import { angelBySlug, moonLeafBySlug, MOON_LEAVES, ANGEL_NUMBERS } from './leaves.js';
 import { SERVICES } from './services.js';
 import { CAPSULES, CAPSULE_GROUPS, capsuleSlug, capsuleIndexBySlug } from './emotions.js';
+import { CARD_COPY as MAJOR_COPY } from './copy/tarot-major.js';
+import { CARD_COPY as WANDS_CUPS_COPY } from './copy/tarot-wands-cups.js';
+import { CARD_COPY as SWORDS_PENTACLES_COPY } from './copy/tarot-swords-pentacles.js';
+import { ANGEL_COPY, MOON_COPY } from './copy/leaves.js';
+import { CAPSULE_COPY as CAPSULE_COPY_1 } from './copy/capsules-1.js';
+import { CAPSULE_COPY as CAPSULE_COPY_2 } from './copy/capsules-2.js';
+import { TOOL_COPY } from './copy/tools.js';
+
+const CARD_COPY = { ...MAJOR_COPY, ...WANDS_CUPS_COPY, ...SWORDS_PENTACLES_COPY };
+const CAPSULE_COPY = { ...CAPSULE_COPY_1, ...CAPSULE_COPY_2 };
+
+// Long-form copy under a heading: a list of paragraphs. Empty when a page has none.
+function longCopy(paras, heading = 'About this page') {
+  if (!paras || !paras.length) return '';
+  return '<section class="long-copy"><img class="copy-art" src="/art/lotus.svg" width="96" height="48" alt="" aria-hidden="true"><h2>' + e(heading) + '</h2>' +
+    paras.map((p) => '<p>' + e(p) + '</p>').join('') + '</section>';
+}
+
+// Tool and guide pages whose long-form copy lives in src/copy/tools.js, keyed by layout path.
+const TOOL_PATH_KEYS = {
+  '/tarot': 'tarot-reader',
+  '/tarot/cards': 'tarot-cards',
+  '/mantra-counter': 'mantra-counter',
+  '/zen': 'zen',
+  '/geeta-says': 'geeta-says',
+  '/ritual/release': 'ritual-release',
+  '/moon': 'moon',
+  '/sleep': 'sleep',
+  '/pranayama': 'pranayama',
+  '/meditation': 'meditation',
+  '/services': 'services',
+  '/about': 'about',
+  '/contact': 'contact',
+};
+
+// A decorative number badge (SVG) for angel-number pages. Drawn here, so no image file is needed.
+function numberArt(label) {
+  const size = String(label).length > 3 ? 34 : 46;
+  return '<svg class="number-art" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="' + e('Angel number ' + label) + '">' +
+    '<circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="100" cy="100" r="76" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6"/>' +
+    '<text x="100" y="116" text-anchor="middle" font-size="' + size + '" font-family="Georgia, serif" fill="currentColor">' + e(label) + '</text></svg>';
+}
+
+// Minimum words of prose before a text page may carry an ad (see docPage).
+const AD_MIN_WORDS = 100;
+
+function wordCount(text) {
+  return String(text || '').split(/\s+/).filter(Boolean).length;
+}
 
 // A small, fixed 300x250 ad box. The slot is filled by app.js.
 function adBox() {
@@ -150,6 +200,8 @@ function layout({
   showLangToggle = true,
   extraCss = [],
   extraJs = [],
+  copy = null,
+  copyHeading = 'About this page',
 }) {
   const url = origin + path;
   const wrap = wide ? 'wrap wide' : 'wrap';
@@ -192,7 +244,7 @@ function layout({
     siteNav(lang, path) +
     '<div class="header-tools">' + (showLangToggle ? langToggle(lang, path) : '') + searchForm(lang, 'header') + '</div>' +
     '</div></header>\n' +
-    '<main class="' + wrap + '">\n' + body + '\n' + (path.startsWith('/tarot') ? tarotShopBox() + TAROT_NOTE : '') + '</main>\n' +
+    '<main class="' + wrap + '">\n' + body + '\n' + longCopy(copy || TOOL_COPY[TOOL_PATH_KEYS[path]], copyHeading) + (path.startsWith('/tarot') ? tarotShopBox() + TAROT_NOTE : '') + '</main>\n' +
     '<footer class="site-footer"><div class="' + wrap + ' sf-grid">' +
     '<div class="sf-brand"><span class="sf-name">' + e(brand) + '</span><p>' + e(t(lang, 'tagline')) + '</p></div>' +
     footerGroup(loc(lang, 'Explore', 'खोजें'), [
@@ -362,6 +414,7 @@ export function topicPage({ lang, origin, topic }) {
     lang,
     origin,
     path: '/t/' + topic.slug,
+    noindex: topic.docs.length === 0,
     title: titleName(lang, topic.title, topic.titleHi) + ' · ' + t(lang, 'brandName'),
     description: description || t(lang, 'topicDescription', { name: name }),
     body,
@@ -481,6 +534,9 @@ function pageDescription(lang, doc) {
 }
 
 export function docPage({ lang, origin, topic, doc, prev, next, related = [] }) {
+  // Ads only on finished texts with real prose. Placeholder texts and short mantras get none.
+  const prose = lang === 'en' && doc.bodyEn ? doc.bodyEn : doc.body;
+  const adEligible = !isPending(doc) && wordCount(prose) >= AD_MIN_WORDS;
   const path = '/t/' + topic.slug + '/' + doc.slug;
   const url = origin + path;
   const main = loc(lang, doc.title, doc.hindiTitle);
@@ -527,7 +583,7 @@ export function docPage({ lang, origin, topic, doc, prev, next, related = [] }) 
     (doc.tags && doc.tags.includes('aarti') ? geetaPill() : '') +
     pager +
     relatedSection(lang, related) +
-    adBox();
+    (adEligible ? adBox() : '');
 
   const article = {
     '@context': 'https://schema.org',
@@ -936,6 +992,8 @@ export function tarotCardPage({ origin, card }) {
     origin,
     path,
     title: card.name + ' Meaning: Upright and Reversed · Tarot · Poojapathvala',
+    copy: CARD_COPY[card.id],
+    copyHeading: 'The card in depth',
     description: card.name + ' tarot card. Upright: ' + card.upright + ' Reversed: ' + card.reversed,
     body,
     type: 'article',
@@ -1771,6 +1829,8 @@ export function geetaSaysPage({ origin, emotion, capsule }) {
     description,
     body,
     showLangToggle: false,
+    copy: cap ? CAPSULE_COPY[cap[0]] : emo ? TOOL_COPY['emotion:' + emotion] : TOOL_COPY['geeta-says'],
+    copyHeading: cap ? 'Reflection on this feeling' : 'About this verse',
     extraCss: ['/geeta-says.css'],
     extraJs: ['/geeta-says.js'],
     jsonLd: [
@@ -1848,6 +1908,10 @@ function nextPhaseDates(name, from, count) {
   return found;
 }
 
+// Lit fraction and waxing flag for each leaf page's moon drawing.
+const MOON_ILLUMINATION = { 'new-moon': 0, 'waxing-crescent': 0.25, 'first-quarter': 0.5, 'waxing-gibbous': 0.75, 'full-moon': 1, 'waning-gibbous': 0.75, 'last-quarter': 0.5, 'waning-crescent': 0.25 };
+const MOON_WAXING = new Set(['new-moon', 'waxing-crescent', 'first-quarter', 'waxing-gibbous']);
+
 export function moonLeafPage({ origin, leaf, now }) {
   const dates = nextPhaseDates(leaf.name, now, 3);
   const list = dates.map((ms) => '<li>' + e(moonDate(ms)) + '</li>').join('');
@@ -1856,12 +1920,14 @@ export function moonLeafPage({ origin, leaf, now }) {
   const body =
     '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/moon">Moon</a><span>/</span>' + e(leaf.name) + '</nav>' +
     '<header class="page-head"><p class="eyebrow">Moon phase</p><h1>' + e(leaf.name) + '</h1><p class="lede">' + e(leaf.text) + '</p></header>' +
+    '<figure class="moon-fig">' + moonSvg(MOON_ILLUMINATION[leaf.slug] ?? 0, MOON_WAXING.has(leaf.slug)) + '</figure>' +
     '<section class="moon-card"><h2>Next ' + e(leaf.name) + ' dates</h2><ul class="leaf-list">' + list + '</ul>' +
     '<p class="moon-note">Dates come from the average lunar cycle and can differ from the exact moment by about a day. <a href="/moon">See today\u2019s phase and your birth moon</a>.</p></section>' +
     keepExploring('/moon');
   return layout({
     lang: 'en', origin, path: '/moon/' + leaf.slug, title, description, body,
     showLangToggle: false, extraCss: ['/moon.css'],
+    copy: MOON_COPY[leaf.slug], copyHeading: 'The phase in depth',
   });
 }
 
@@ -1874,11 +1940,13 @@ export function angelPage({ origin, angel }) {
   const body =
     '<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/moon">Moon</a><span>/</span>Angel number ' + e(angel.n) + '</nav>' +
     '<header class="page-head"><p class="eyebrow">Angel numbers</p><h1>Angel number ' + e(angel.n) + '</h1><p class="lede">' + e(angel.text) + '</p></header>' +
+    '<figure class="num-fig">' + numberArt(angel.n) + '</figure>' +
     '<section class="moon-card"><h2>How to use this sign</h2><p>Angel numbers are a personal practice rather than a fact. Notice what you were thinking when you saw the number, and write down one small step it prompts you to take.</p></section>' +
     more + keepExploring('/moon');
   return layout({
     lang: 'en', origin, path: '/angel-number/' + angel.n, title, description, body,
     showLangToggle: false, extraCss: ['/moon.css'],
+    copy: ANGEL_COPY[angel.n], copyHeading: 'The meaning in depth',
   });
 }
 
