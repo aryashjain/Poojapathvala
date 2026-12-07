@@ -151,7 +151,7 @@ export const TOOLS = [
   { path: '/moon', en: 'Moon', hi: 'चंद्र', desc: 'Today\'s moon phase, the next full moon, and the moon on your birth date.' },
   { path: '/sleep', en: 'Sleep', hi: 'नींद', desc: 'A bedtime wind-down with breathing, a timer and night sounds.' },
   { path: '/pranayama', en: 'Pranayama', hi: 'प्राणायाम', desc: 'A 1:4:2 breath timer with a bowl cue for each phase and a weekly progress view.' },
-  { path: '/meditation', en: 'Meditation', hi: 'ध्यान', desc: 'A free guided 10-minute meditation for peace and calm, with breath, body and mantra practices.' },
+  { path: '/meditation', en: 'Meditation', hi: 'ध्यान', desc: 'Free guided meditation in 2, 5 or 10 minutes, with an optional spoken voice guide, for peace and calm.' },
 ];
 
 // The navbar: Index first, then the tools. The current page is marked.
@@ -1997,17 +1997,19 @@ export function pranayamaPage({ origin }) {
 
 // Meditation: a guided 10-minute calm practice, practice guides, and visible questions with structured data.
 const MEDITATION_FAQ = [
-  ['What is a 10-minute meditation?', 'It is a short sitting practice in three parts: settling the breath, a slow body check, and open awareness. It is designed to fit into a busy day.'],
+  ['What is guided meditation?', 'Guided meditation is a practice where a calm voice leads you through the steps: posture, attention, breath and body awareness. You never have to work out what to do next.'],
+  ['How long should a guided meditation be?', 'Two minutes is enough to pause and reset. Five minutes suits a busy day, and ten minutes gives time to settle more deeply. Start with the length that feels easy, then build up.'],
+  ['Is the voice guide free?', 'Yes. Tick “Guide me aloud” before you press start. The voice uses the built-in speech of your browser, so it depends on the voices your device has installed.'],
   ['Do I need to be experienced to start?', 'No. Sit comfortably, follow the prompts, and come back to the breath whenever your attention wanders. That return is the practice.'],
-  ['Is meditation for peace?', 'Many people practise meditation to feel calmer and more at ease. It does not replace medical or mental-health care; speak to a professional if you are struggling.'],
+  ['Can guided meditation help with peace and calm?','Many people practise meditation to feel calmer and more at ease. It does not replace medical or mental-health care; speak to a professional if you are struggling.'],
   ['Is my practice stored anywhere?', 'Nothing is stored. The timer and bowl sounds run in your browser only.'],
 ];
 export function meditationPage({ origin }) {
   const faq = MEDITATION_FAQ;
   const body =
     '<div class="pr-app">' +
-    '<header class="page-head"><p class="eyebrow">Meditation · ध्यान</p><h1>Meditation for peace and calm</h1>' +
-    '<p class="lede">A free, guided practice of 2, 5 or 10 minutes to settle the mind, with a bowl sound at each change. Close your eyes and follow the prompts.</p></header>' +
+    '<header class="page-head"><p class="eyebrow">Guided meditation · ध्यान</p><h1>Free guided meditation for peace and calm</h1>' +
+    '<p class="lede">Follow a calm guided meditation in 2, 5 or 10 minutes. Turn on the voice guide for spoken instructions, with a bowl sound at each change. Close your eyes and let the guide lead you.</p></header>' +
     '<section class="pr-card pr-stage" aria-labelledby="med-session-title"><h2 id="med-session-title">Choose your practice</h2>' +
     '<div class="med-options med-lengths" role="radiogroup" aria-label="Session length">' +
     '<label><input type="radio" name="med-length" value="2"> 2 minutes</label>' +
@@ -2021,8 +2023,8 @@ export function meditationPage({ origin }) {
     '<button type="button" class="pr-btn pr-primary" id="med-start">Start the practice</button>' +
     '<button type="button" class="pr-btn" id="med-pause" hidden>Pause</button>' +
     '<button type="button" class="pr-btn" id="med-stop" hidden>Stop</button></div>' +
-    '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest" aria-hidden="true">' +
-    '<img src="/meditation-figure.png" width="600" height="600" alt="" decoding="async">' +
+    '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest">' +
+    '<img src="/meditation-figure.png" width="600" height="600" alt="Line drawing of a woman sitting cross-legged in meditation" decoding="async">' +
     '</div></div>' +
     '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready when you are</p>' +
     '<p class="med-prompt" id="med-prompt">Find a comfortable seat. Close your eyes if that feels right.</p>' +
@@ -2030,6 +2032,9 @@ export function meditationPage({ origin }) {
     '<p class="pr-round">Total time left: <span id="med-total-time">10:00</span></p>' +
     '<div class="pr-track" aria-hidden="true"><div class="pr-bar" id="pr-bar"></div></div>' +
     '<ol class="med-stages" id="med-stages" aria-label="Stages"></ol></section>' +
+    '<section class="pr-card" aria-labelledby="med-guide-title"><h2 id="med-guide-title">What is guided meditation?</h2>' +
+    '<p>Guided meditation is a practice where a calm voice leads you through each step: how to sit, where to place your attention, and when to return to the breath. It suits beginners, and anyone whose mind wanders when they sit alone.</p>' +
+    '<p>Choose 2, 5 or 10 minutes. Tick “Guide me aloud” for a spoken guide, or follow the on-screen prompts in silence. It is free, needs no sign-up, and runs in your browser.</p></section>' +
     '<section class="pr-card" aria-labelledby="med-practices-title"><h2 id="med-practices-title">Practices to try</h2>' +
     '<div class="med-practices">' +
     '<article><h3>Breath awareness</h3><p>Count each exhale from one to ten, then begin again. When you lose count, start again at one without judgement.</p></article>' +
@@ -2043,12 +2048,12 @@ export function meditationPage({ origin }) {
     '</div>';
   return layout({
     lang: 'en', origin, path: '/meditation',
-    title: 'Meditation for Peace: Free 10-Minute Calm Practice · Poojapathvala',
-    description: 'A free guided 10-minute meditation for peace and calm, with bowl cues, breath awareness, body scan and mantra practices.',
+    title: 'Free Guided Meditation: 2, 5 & 10 Minutes · Poojapathvala',
+    description: 'Free guided meditation with a spoken voice guide. Choose 2, 5 or 10 minutes, with bowl cues, breath awareness and a body scan. No sign-up, and nothing is stored.',
     body, showLangToggle: false,
     extraCss: ['/pranayama.css', '/meditation.css'], extraJs: ['/meditation.js'],
     jsonLd: [
-      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Poojapathvala Meditation for Peace', url: origin + '/meditation', applicationCategory: 'HealthApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, description: 'A free guided 10-minute meditation with bowl cues, plus breath, body scan and mantra practices.' },
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Free Guided Meditation · Poojapathvala', url: origin + '/meditation', applicationCategory: 'HealthApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, description: 'Free guided meditation in 2, 5 or 10 minutes, with an optional spoken voice guide, bowl cues, breath awareness and a body scan.' },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   });
