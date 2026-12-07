@@ -2013,6 +2013,14 @@ export function meditationPage({ origin }) {
     '<label><input type="radio" name="med-length" value="2"> 2 minutes</label>' +
     '<label><input type="radio" name="med-length" value="5"> 5 minutes</label>' +
     '<label><input type="radio" name="med-length" value="10" checked> 10 minutes</label></div>' +
+    '<div class="med-options">' +
+    '<label><input type="checkbox" id="med-voice"> Guide me aloud (spoken meditation)</label>' +
+    '<label><input type="checkbox" id="med-repeat"> Repeat the practice 5 minutes after it ends</label></div>' +
+    '<p class="med-repeat-note" id="med-repeat-note" aria-live="polite"></p>' +
+    '<div class="pr-controls">' +
+    '<button type="button" class="pr-btn pr-primary" id="med-start">Start the practice</button>' +
+    '<button type="button" class="pr-btn" id="med-pause" hidden>Pause</button>' +
+    '<button type="button" class="pr-btn" id="med-stop" hidden>Stop</button></div>' +
     '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest" aria-hidden="true">' +
     '<img src="/meditation-figure.png" width="600" height="600" alt="" decoding="async">' +
     '</div></div>' +
@@ -2021,14 +2029,6 @@ export function meditationPage({ origin }) {
     '<p class="pr-count" id="med-stage-time" aria-label="Time left in this stage">2:00</p>' +
     '<p class="pr-round">Total time left: <span id="med-total-time">10:00</span></p>' +
     '<div class="pr-track" aria-hidden="true"><div class="pr-bar" id="pr-bar"></div></div>' +
-    '<div class="pr-controls">' +
-    '<button type="button" class="pr-btn pr-primary" id="med-start">Start the practice</button>' +
-    '<button type="button" class="pr-btn" id="med-pause" hidden>Pause</button>' +
-    '<button type="button" class="pr-btn" id="med-stop" hidden>Stop</button></div>' +
-    '<div class="med-options">' +
-    '<label><input type="checkbox" id="med-voice"> Guide me aloud (spoken meditation)</label>' +
-    '<label><input type="checkbox" id="med-repeat"> Repeat the practice 5 minutes after it ends</label></div>' +
-    '<p class="med-repeat-note" id="med-repeat-note" aria-live="polite"></p>' +
     '<ol class="med-stages" id="med-stages" aria-label="Stages"></ol></section>' +
     '<section class="pr-card" aria-labelledby="med-practices-title"><h2 id="med-practices-title">Practices to try</h2>' +
     '<div class="med-practices">' +
