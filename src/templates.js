@@ -2007,8 +2007,12 @@ export function meditationPage({ origin }) {
   const body =
     '<div class="pr-app">' +
     '<header class="page-head"><p class="eyebrow">Meditation · ध्यान</p><h1>Meditation for peace and calm</h1>' +
-    '<p class="lede">A free, guided 10-minute practice to settle the mind, with a bowl sound at each change. Close your eyes and follow the prompts.</p></header>' +
-    '<section class="pr-card pr-stage" aria-labelledby="med-session-title"><h2 id="med-session-title">10-minute calm practice</h2>' +
+    '<p class="lede">A free, guided practice of 2, 5 or 10 minutes to settle the mind, with a bowl sound at each change. Close your eyes and follow the prompts.</p></header>' +
+    '<section class="pr-card pr-stage" aria-labelledby="med-session-title"><h2 id="med-session-title">Choose your practice</h2>' +
+    '<div class="med-options med-lengths" role="radiogroup" aria-label="Session length">' +
+    '<label><input type="radio" name="med-length" value="2"> 2 minutes</label>' +
+    '<label><input type="radio" name="med-length" value="5"> 5 minutes</label>' +
+    '<label><input type="radio" name="med-length" value="10" checked> 10 minutes</label></div>' +
     '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest" aria-hidden="true">' +
     '<svg viewBox="0 0 200 200" focusable="false">' +
     '<circle cx="100" cy="100" r="92" class="med-halo"/>' +

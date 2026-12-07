@@ -11,7 +11,15 @@
 .med-figure { background: none; box-shadow: none; border-radius: 0; }
 .med-figure svg { width: 100%; height: 100%; display: block; overflow: visible; fill: none; stroke: #d9822b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 8px rgba(217,130,43,.35)); }
 .med-figure .med-halo { stroke: #f0c060; stroke-width: 1.5; opacity: .45; }
-.med-options { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin: .8rem 0 0; font-size: .92rem; color: var(--muted, #5c4d36); }
-.med-options label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
+.med-options { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0 0; }
+.med-options label { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .55rem 1.1rem; border-radius: 999px; border: 1.5px solid var(--accent, #b4532a); background: #fffdf8; color: var(--ink, #1d1b18); font-size: .95rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(180,83,42,.12); transition: background .2s ease, color .2s ease, transform .15s ease; }
+.med-options label:hover { transform: translateY(-1px); }
+.med-options label:has(input:checked) { background: var(--accent, #b4532a); color: #fff; box-shadow: 0 4px 14px rgba(180,83,42,.3); }
+.med-options input[type="checkbox"], .med-options input[type="radio"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #fff; cursor: pointer; }
+.med-options input:disabled { cursor: not-allowed; }
+.med-options label:has(input:disabled) { opacity: .55; cursor: not-allowed; transform: none; }
+.med-options label:has(input:checked) input[type="checkbox"] { accent-color: #fff; }
+.med-options label:has(input:not(:checked)) input[type="checkbox"], .med-options label:has(input:not(:checked)) input[type="radio"] { accent-color: var(--accent, #b4532a); }
+.med-options label:focus-within { outline: 3px solid #f0c060; outline-offset: 2px; }
 .med-repeat-note { margin: .4rem 0 0; min-height: 1.2em; font-size: .9rem; color: var(--accent, #b4532a); }
 .med-links a { color: var(--accent, #b4532a); font-weight: 600; }
