@@ -2019,6 +2019,10 @@ export function meditationPage({ origin }) {
     '<button type="button" class="pr-btn pr-primary" id="med-start">Start the practice</button>' +
     '<button type="button" class="pr-btn" id="med-pause" hidden>Pause</button>' +
     '<button type="button" class="pr-btn" id="med-stop" hidden>Stop</button></div>' +
+    '<div class="med-options">' +
+    '<label><input type="checkbox" id="med-voice"> Guide me aloud (spoken meditation)</label>' +
+    '<label><input type="checkbox" id="med-repeat"> Repeat the practice 5 minutes after it ends</label></div>' +
+    '<p class="med-repeat-note" id="med-repeat-note" aria-live="polite"></p>' +
     '<ol class="med-stages" id="med-stages" aria-label="Stages"></ol></section>' +
     '<section class="pr-card" aria-labelledby="med-practices-title"><h2 id="med-practices-title">Practices to try</h2>' +
     '<div class="med-practices">' +

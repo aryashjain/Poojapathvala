@@ -1,18 +1,61 @@
-// 10-minute calm practice: three guided stages with a bowl cue at each change. Synthesised in the browser.
+// 10-minute guided calm practice: three stages with a bowl cue at each change, and an optional spoken guide. Synthesised in the browser.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var circle = $('pr-circle'), phase = $('pr-phase'), count = $('med-stage-time'), total = $('med-total-time');
   var bar = $('pr-bar'), prompt = $('med-prompt'), startBtn = $('med-start'), pauseBtn = $('med-pause'), stopBtn = $('med-stop');
   var stageList = $('med-stages');
+  var voiceBox = $('med-voice'), repeatBox = $('med-repeat'), repeatNote = $('med-repeat-note');
   if (!circle || !startBtn) return;
+  var REPEAT_MS = 5 * 60 * 1000, repeatTimer = null;
+  var GAP_MS = 6000;  // silence between spoken lines, so the visitor can breathe and follow
 
   var STAGES = [
     { name: 'Settle', secs: 120, prompt: 'Sit comfortably. Let the breath be natural. Notice the sounds around you without naming them.' },
     { name: 'Body', secs: 240, prompt: 'Move attention slowly from the feet up to the head. Soften any tension you notice on the way.' },
     { name: 'Open awareness', secs: 240, prompt: 'Let attention rest on whatever is here. When thoughts arise, notice them and gently come back to the breath.' },
   ];
+  // The spoken guide for each stage, read one line at a time.
+  var GUIDE = [
+    [
+      'Welcome to this practice. There is nothing to achieve here. Simply sit, and be with yourself.',
+      'Find a comfortable seat. Let your back be upright, but not stiff. Let your hands rest wherever they fall.',
+      'If it feels right, close your eyes. Or let your gaze soften toward the floor.',
+      'Take one slow breath in. And let it go, gently.',
+      'Now let the breath return to its own rhythm. You do not need to control it.',
+      'Notice the sounds around you. Hear them without naming them, the way you would hear rain.',
+      'Feel where your body touches the seat or the floor. Let the weight of you settle down.',
+      'With each exhale, allow yourself to become a little heavier, and a little calmer.',
+    ],
+    [
+      'Now we will move your attention slowly through the body. Begin with the feet.',
+      'Notice the toes, the soles, and the heels. Let them soften.',
+      'Move your attention up to the ankles and the calves. Breathe into any tightness, and let it loosen.',
+      'Notice the knees and the thighs. Feel their weight against the floor or the cushion.',
+      'Bring attention to the hips and the lower back. Let the belly be soft, and let each breath move it gently.',
+      'Notice the chest, rising and falling. Let the shoulders drop away from the ears.',
+      'Move attention down the arms, to the elbows, the wrists, and the fingers. Let them rest.',
+      'Feel the neck and the jaw. Unclench the teeth. Let the tongue rest softly.',
+      'Notice the face. The forehead, the eyes, and the cheeks. Let them smooth out.',
+      'Now take in the whole body, from the crown of the head to the feet, as one field of sensation. Breathe into all of it.',
+    ],
+    [
+      'Now let your attention rest on whatever is here. Nothing needs to be chosen.',
+      'Sounds may come and go. Let them arrive, and let them leave.',
+      'Sensations too. A warmth, a pressure, a pulse. Simply notice them.',
+      'Thoughts will arise. This is natural. When you notice one, let it pass like a cloud.',
+      'Then gently come back to the breath.',
+      'You may return again and again. Each return is the practice itself.',
+      'Let the breath be your anchor. Breathe in. And breathe out.',
+      'Rest in this openness for a few more breaths.',
+      'Now begin to bring a little movement back. Wiggle the fingers and the toes.',
+      'When you are ready, let your eyes open, if they were closed. Notice the room around you.',
+      'Carry this stillness with you into the rest of your day.',
+    ],
+  ];
+  var CLOSING = 'Practice complete. Notice how you feel now. Thank you for sitting with yourself.';
   var TOTAL = STAGES.reduce(function (s, x) { return s + x.secs; }, 0);
   var ac = null, running = false, paused = false, stageIdx = 0, left = 0, elapsed = 0, last = 0, timer = null;
+  var speechId = 0;
 
   function ensureAudio() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; } }
@@ -32,6 +75,44 @@
       o.start(now); o.stop(now + dur + 0.1);
     });
   }
+  // Spoken guide, using the browser's built-in speech. Off unless the visitor ticks the box.
+  // Lines are read one at a time; each waits for the previous line to end, then GAP_MS of silence.
+  function stopSpeech() {
+    speechId++;
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function speakGuide(lines) {
+    stopSpeech();
+    if (!voiceBox || !voiceBox.checked || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
+    var id = speechId, i = 0;
+    function next() {
+      if (id !== speechId || i >= lines.length) return;
+      var line = lines[i++], finished = false;
+      function after() {
+        if (finished || id !== speechId) return;
+        finished = true;
+        setTimeout(next, GAP_MS);
+      }
+      try {
+        var u = new SpeechSynthesisUtterance(line);
+        u.lang = 'en-IN'; u.rate = 0.85;
+        u.onend = after; u.onerror = after;
+        setTimeout(after, 20000);  // fallback for browsers that never fire onend
+        window.speechSynthesis.speak(u);
+      } catch (e) { after(); }
+    }
+    next();
+  }
+  function cancelRepeat() {
+    clearTimeout(repeatTimer); repeatTimer = null;
+    if (repeatNote) repeatNote.textContent = '';
+  }
+  function scheduleRepeat() {
+    cancelRepeat();
+    if (!repeatBox || !repeatBox.checked) return;
+    if (repeatNote) repeatNote.textContent = 'The practice will repeat in 5 minutes. Press Stop to cancel.';
+    repeatTimer = setTimeout(function () { repeatTimer = null; start(); }, REPEAT_MS);
+  }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); }
   function renderStages() {
     stageList.textContent = '';
@@ -49,6 +130,8 @@
     phase.textContent = st.name;
     prompt.textContent = st.prompt;
     bowl(stageIdx === 0 ? [396, 792] : [528, 1056], 3.5);
+    var idx = stageIdx;
+    setTimeout(function () { if (running && stageIdx === idx) speakGuide(GUIDE[idx]); }, 1500);
     renderStages();
   }
   function breatheCircle(on) {
@@ -72,6 +155,7 @@
   }
   function start() {
     if (running) return;
+    cancelRepeat();
     ensureAudio();
     running = true; paused = false; stageIdx = 0; elapsed = 0;
     startBtn.hidden = true; pauseBtn.hidden = false; stopBtn.hidden = false;
@@ -84,8 +168,13 @@
   function finish(done) {
     running = false; clearInterval(timer);
     if (done) bowl([396, 792, 1188], 5);
+    stopSpeech();
     phase.textContent = done ? 'Practice complete' : 'Practice stopped';
     prompt.textContent = done ? 'Notice how you feel now. You can practise again whenever you like.' : 'You can start again whenever you are ready.';
+    if (done) {
+      if (voiceBox && voiceBox.checked) speakGuide([CLOSING]);
+      scheduleRepeat();
+    } else cancelRepeat();
     count.textContent = '—';
     total.textContent = done ? '0:00' : total.textContent;
     if (done) bar.style.width = '100%';
@@ -98,7 +187,7 @@
     if (!running) return;
     paused = !paused;
     pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-    if (paused) circle.style.transition = 'none';
+    if (paused) { stopSpeech(); circle.style.transition = 'none'; }
     else { last = performance.now(); breatheCircle(true); }
   }
   total.textContent = fmt(TOTAL);
