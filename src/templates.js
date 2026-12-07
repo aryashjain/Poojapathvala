@@ -2009,7 +2009,17 @@ export function meditationPage({ origin }) {
     '<header class="page-head"><p class="eyebrow">Meditation · ध्यान</p><h1>Meditation for peace and calm</h1>' +
     '<p class="lede">A free, guided 10-minute practice to settle the mind, with a bowl sound at each change. Close your eyes and follow the prompts.</p></header>' +
     '<section class="pr-card pr-stage" aria-labelledby="med-session-title"><h2 id="med-session-title">10-minute calm practice</h2>' +
-    '<div class="pr-circle-wrap"><div class="pr-circle" id="pr-circle" data-phase="rest" aria-hidden="true"></div></div>' +
+    '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest" aria-hidden="true">' +
+    '<svg viewBox="0 0 200 200" focusable="false">' +
+    '<circle cx="100" cy="100" r="92" class="med-halo"/>' +
+    '<circle cx="100" cy="50" r="14"/>' +
+    '<path d="M86 66 Q100 72 114 66"/>' +
+    '<path d="M76 94 Q100 78 124 94 L131 128 Q100 138 69 128 Z"/>' +
+    '<path d="M76 96 Q56 112 62 136 Q66 146 76 140"/>' +
+    '<path d="M124 96 Q144 112 138 136 Q134 146 124 140"/>' +
+    '<path d="M50 152 Q100 120 150 152 Q140 178 100 180 Q60 178 50 152 Z"/>' +
+    '<path d="M66 154 Q100 168 134 154"/>' +
+    '</svg></div></div>' +
     '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready when you are</p>' +
     '<p class="med-prompt" id="med-prompt">Find a comfortable seat. Close your eyes if that feels right.</p>' +
     '<p class="pr-count" id="med-stage-time" aria-label="Time left in this stage">2:00</p>' +
