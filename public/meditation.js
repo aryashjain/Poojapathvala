@@ -190,6 +190,7 @@
     renderStages();
   }
   function breatheCircle(on) {
+    if (circle.classList.contains('med-figure')) return;  // the figure stays still
     circle.style.transition = on ? 'transform 6s ease-in-out' : 'transform 1.2s ease-in-out';
     circle.style.transform = on ? 'scale(1.35)' : 'scale(1)';
   }

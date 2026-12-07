@@ -2014,16 +2014,8 @@ export function meditationPage({ origin }) {
     '<label><input type="radio" name="med-length" value="5"> 5 minutes</label>' +
     '<label><input type="radio" name="med-length" value="10" checked> 10 minutes</label></div>' +
     '<div class="pr-circle-wrap"><div class="pr-circle med-figure" id="pr-circle" data-phase="rest" aria-hidden="true">' +
-    '<svg viewBox="0 0 200 200" focusable="false">' +
-    '<circle cx="100" cy="100" r="92" class="med-halo"/>' +
-    '<circle cx="100" cy="50" r="14"/>' +
-    '<path d="M86 66 Q100 72 114 66"/>' +
-    '<path d="M76 94 Q100 78 124 94 L131 128 Q100 138 69 128 Z"/>' +
-    '<path d="M76 96 Q56 112 62 136 Q66 146 76 140"/>' +
-    '<path d="M124 96 Q144 112 138 136 Q134 146 124 140"/>' +
-    '<path d="M50 152 Q100 120 150 152 Q140 178 100 180 Q60 178 50 152 Z"/>' +
-    '<path d="M66 154 Q100 168 134 154"/>' +
-    '</svg></div></div>' +
+    '<img src="/meditation-figure.png" width="600" height="600" alt="" decoding="async">' +
+    '</div></div>' +
     '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready when you are</p>' +
     '<p class="med-prompt" id="med-prompt">Find a comfortable seat. Close your eyes if that feels right.</p>' +
     '<p class="pr-count" id="med-stage-time" aria-label="Time left in this stage">2:00</p>' +
