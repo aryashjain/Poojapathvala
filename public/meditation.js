@@ -99,28 +99,39 @@
     speechId++;
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  // Only a female English voice is used. Voice names are matched against known female voices,
-  // since the browser does not report gender. If none is installed, the guide stays silent.
-  var FEMALE_VOICES = ['veena', 'samantha', 'karen', 'tessa', 'moira', 'google uk english female', 'google us english', 'zira', 'aria', 'jenny', 'ava', 'allison', 'susan', 'fiona', 'serena', 'victoria'];
-  function femaleVoice() {
-    var voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
-    var english = voices.filter(function (v) { return /^en/i.test(v.lang); });
+  // Browsers do not report a voice's gender, so female voices are found by name. The list covers
+  // macOS, iOS, Windows, Chrome and Android voice names. Where none matches, the closest English voice is used.
+  var FEMALE_VOICES = ['veena', 'lekha', 'samantha', 'karen', 'tessa', 'moira', 'serena', 'victoria', 'fiona', 'allison', 'ava', 'susan', 'zira', 'hazel', 'aria', 'jenny', 'libby', 'sonia', 'linda', 'google uk english female', 'google us english', 'english india', 'english united kingdom', 'english united states'];
+  // Some browsers return no voices until they have loaded them, so wait briefly for the list.
+  function withVoices(cb) {
+    var ss = window.speechSynthesis, list = ss.getVoices();
+    if (list && list.length) return cb(list);
+    var called = false;
+    function go() { if (called) return; called = true; cb(ss.getVoices() || []); }
+    ss.onvoiceschanged = go;
+    setTimeout(go, 1500);
+  }
+  function pickVoice(list) {
+    var english = list.filter(function (v) { return /^en/i.test(v.lang); });
     for (var k = 0; k < FEMALE_VOICES.length; k++) {
       for (var j = 0; j < english.length; j++) {
-        if (english[j].name.toLowerCase().indexOf(FEMALE_VOICES[k]) !== -1) return english[j];
+        if (english[j].name.toLowerCase().indexOf(FEMALE_VOICES[k]) !== -1) return { voice: english[j], female: true };
       }
     }
-    return null;
+    return { voice: english[0] || null, female: false };
   }
   function speakGuide(lines) {
     stopSpeech();
     if (!voiceBox || !voiceBox.checked || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
-    var voice = femaleVoice();
-    if (!voice) {
-      if (repeatNote) repeatNote.textContent = 'No female English voice is installed on this device, so the guide cannot be spoken.';
-      return;
-    }
-    var id = speechId, i = 0;
+    var id = speechId, i = 0, voice = null, pitch = 1.15;
+    withVoices(function (list) {
+      if (id !== speechId) return;
+      var picked = pickVoice(list);
+      voice = picked.voice;
+      pitch = picked.female ? 1.15 : 1.3;  // a higher pitch keeps the guide gentle when no female voice is found
+      if (!picked.female && repeatNote) repeatNote.textContent = 'A female voice is not installed on this device, so the closest available voice is used.';
+      next();
+    });
     function next() {
       if (id !== speechId || i >= lines.length) return;
       var line = lines[i++], finished = false;
@@ -131,14 +142,13 @@
       }
       try {
         var u = new SpeechSynthesisUtterance(line);
-        u.voice = voice; u.lang = voice.lang;
-        u.rate = 0.8; u.pitch = 1.15;  // slower and a little higher, for a softer voice
+        if (voice) { u.voice = voice; u.lang = voice.lang; }
+        u.rate = 0.8; u.pitch = pitch;  // slower, for a softer voice
         u.onend = after; u.onerror = after;
         setTimeout(after, 20000);  // fallback for browsers that never fire onend
         window.speechSynthesis.speak(u);
       } catch (e) { after(); }
     }
-    next();
   }
   function cancelRepeat() {
     clearTimeout(repeatTimer); repeatTimer = null;
