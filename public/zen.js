@@ -90,7 +90,7 @@
     stepIdx = i;
     var step = STEPS[i];
     stepEnd = performance.now() + step.secs * 1000;
-    if (step.id === 'release') { burn = null; resetPrompts(); input.value = ''; input.disabled = false; $('zen-release-msg').textContent = ''; }
+    if (step.id === 'release') { burn = null; $('zen-phase-release').classList.remove('zen-burning'); resetPrompts(); input.value = ''; input.disabled = false; $('zen-release-msg').textContent = ''; }
     showScene(step.id);
     startClock();
   }
@@ -196,8 +196,14 @@
   function startBurn(text) {
     var r = input.getBoundingClientRect();
     var w = Math.min(640, Math.max(300, r.width + 60)), h = 140;
+    // The paper burns below the card, where the flame and the rising sparks can be seen.
+    // If the card leaves no room below it (small phones), the card turns clear so the flame shows through.
+    var card = $('zen-phase-release').getBoundingClientRect();
+    var below = card.bottom + 70;
+    var fits = below + h <= H - 12;
+    $('zen-phase-release').classList.toggle('zen-burning', !fits);
     burn = {
-      x: W / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w: w, h: h,
+      x: W / 2 - w / 2, y: fits ? below : r.top + r.height / 2 - h / 2, w: w, h: h,
       start: performance.now(), dur: BURN_MS,
       paper: paperFor(text, chosenPrompt ? PROMPTS[chosenPrompt].label : '', w, h),
     };
@@ -307,6 +313,7 @@
   }
   function finishBurn() {
     burn = null;
+    $('zen-phase-release').classList.remove('zen-burning');
     $('zen-release-msg').textContent = 'Gone. What remains drifts away as stardust.';
   }
 

@@ -153,6 +153,7 @@ export const TOOLS = [
   { path: '/geeta-says', en: 'Geeta Says', hi: 'गीता कहती है', desc: 'A Bhagavad Gita verse for what is weighing on you, and a one-minute reset.' },
   { path: '/ritual/release', en: 'Burn your worry', hi: 'चिंता जलाएँ', desc: 'Write a worry, hold the flame, and watch it burn.' },
   { path: '/moon', en: 'Moon', hi: 'चंद्र', desc: 'Today\'s moon phase, the next full moon, and the moon on your birth date.' },
+  { path: '/panchang', en: 'Panchang', hi: 'पंचांग', desc: 'Today\'s tithi, nakshatra, yoga, sunrise and Rahukaal for your city, with the festival calendar.' },
   { path: '/sleep', en: 'Sleep', hi: 'नींद', desc: 'A bedtime wind-down with breathing, a timer and night sounds.' },
   { path: '/pranayama', en: 'Pranayama', hi: 'प्राणायाम', desc: 'A guided breathing circle with beginner, equal and 1:4:2 modes, and bowl sounds you can follow with eyes closed.' },
   { path: '/meditation', en: 'Meditation', hi: 'ध्यान', desc: 'Free guided meditation in 2, 5 or 10 minutes, with an optional spoken voice guide, for peace and calm.' },
@@ -363,6 +364,8 @@ export function homePage({ lang, origin, topics }) {
   const HOME_DISCOVER = [
     ['/tarot', 'Tarot · टैरो', 'Draw cards for reflection, or a positive card for the day.'],
     ['/moon', 'Moon · चंद्र', 'Today’s moon phase, the next full moon and the moon on your birth date.'],
+    ['/panchang', 'Panchang · पंचांग', 'Today’s tithi, nakshatra, sunrise and Rahukaal for your city.'],
+    ['/festivals', 'Festival calendar · त्योहार कैलेंडर', 'Hindu festival dates for 2026, 2027 and 2028, in Hindi and English.'],
     ['/services', 'Online Verified Consultations · ऑनलाइन परामर्श', 'Book an online consultation for spiritual guidance.'],
   ];
   const homeTools = (items) =>
@@ -1966,7 +1969,7 @@ function capsuleData() {
 }
 
 // The index: every tool on the site, in one place.
-const TOOL_GLYPHS = { '/': '📜', '/tarot': '🔮', '/mantra-counter': '📿', '/zen': '🪷', '/geeta-says': '🕉', '/ritual/release': '🔥', '/moon': '🌙', '/sleep': '🌿', '/pranayama': '🌬', '/meditation': '🧘' };
+const TOOL_GLYPHS = { '/': '📜', '/tarot': '🔮', '/mantra-counter': '📿', '/zen': '🪷', '/geeta-says': '🕉', '/ritual/release': '🔥', '/moon': '🌙', '/panchang': '🪔', '/sleep': '🌿', '/pranayama': '🌬', '/meditation': '🧘' };
 export function indexPage({ origin }) {
   const cards = TOOLS.map((tool) =>
     '<li><a class="ix-card" href="' + e(tool.path) + '">' +

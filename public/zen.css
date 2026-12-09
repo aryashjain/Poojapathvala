@@ -112,6 +112,11 @@ a { color: var(--gold); }
 .zen-clock-bar { height: 100%; width: 0; background: var(--gold-strong); transition: width .3s linear; }
 .zen-clock { margin: .3rem 0 0; font-size: .85rem; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--muted); }
 
+/* While the paper burns on a small phone, the card turns clear so the flame stays visible */
+.zen-phase-top.zen-burning { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.zen-phase-top.zen-burning > * { visibility: hidden; }
+.zen-phase-top.zen-burning > .zen-status { visibility: visible; }
+
 /* Breathing labels: shown only during the Breathe step */
 .zen-breathrow[hidden] { display: none; }
 body[data-scene="breathe"] .zen-breathrow { display: flex; }
