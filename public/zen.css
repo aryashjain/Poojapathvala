@@ -144,3 +144,21 @@ body[data-scene="free"] .zen-main { display: none; }
 .zen-chip[aria-pressed="true"] { background: rgba(246,200,120,.18); border-color: var(--gold-strong, #e0b35e); }
 .zen-chip:focus-visible { outline: 2px solid var(--gold-strong, #e0b35e); outline-offset: 2px; }
 .zen-prompt-line { min-height: 1.4em; text-align: center; font-style: italic; color: var(--muted, #b9a77f); margin: .4rem 0 0; }
+
+/* ---- phones and small tablets: every card sits below the navbar and fits the screen ----
+   Placed last so it overrides the desktop centring above. Long content scrolls inside its card. */
+@media (max-width: 860px) {
+  .zen-intro { top: calc(var(--top) + .8rem); transform: translateX(-50%); max-height: calc(100vh - var(--top) - 1.2rem); }
+  .zen-phase-top { max-height: calc(100vh - var(--top) - 5.6rem); }
+  .zen-dock { top: 50vh; bottom: .5rem; max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch; grid-template-columns: 1fr; gap: .55rem; }
+  .zen-dock-head { position: sticky; top: 0; z-index: 1; padding: .2rem 0; }
+}
+@media (max-width: 380px) {
+  .zen-card { padding: .9rem 1rem; }
+  .zen-card h1 { font-size: 1.12rem; margin-bottom: .4rem; }
+  .zen-lede { font-size: .88rem; margin-bottom: .6rem; line-height: 1.5; }
+  .zen-journey-list { gap: .45rem; margin-bottom: .7rem; }
+  .zen-journey-list li { padding: .5rem .65rem; }
+  .zen-journey-list span { font-size: .84rem; line-height: 1.4; }
+  .zen-card button, .zen-dock button { padding: .4rem .8rem; }
+}
