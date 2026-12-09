@@ -1601,8 +1601,8 @@ export function ritualPage({ origin, lang = 'en' }) {
 
 // The Zen Space: a standalone page. Logic lives in /zen.js; styles in /zen.css.
 export function zenPage({ origin }) {
-  const title = 'Zen Meditation and Inner Peace Space: Release, Breathe, Draw · Poojapathvala';
-  const description = 'A free zen meditation and peace space: release a worry into stardust, breathe with the light, draw in gold sand, and blow out a candle. Calm, private and nothing is stored.';
+  const title = 'Zen Journey: 3-Minute Guided Release, Breathe and Let Go · Poojapathvala';
+  const description = 'A free 3-minute guided Zen journey: release a thought into stardust, follow the breathing light, then draw in sand and watch it fade. Calm, private and nothing is stored.';
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n' +
     '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
     '<title>' + e(title) + '</title>\n' +
@@ -1612,32 +1612,100 @@ export function zenPage({ origin }) {
     '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Poojapathvala">\n' +
     '<meta property="og:title" content="' + e(title) + '">\n<meta property="og:description" content="' + e(description) + '">\n' +
     '<meta property="og:url" content="' + e(origin + '/zen') + '">\n<meta property="og:image" content="' + e(origin + '/og.png') + '">\n' +
-    '<link rel="stylesheet" href="/zen.css?v=' + ASSET_VERSION + '">\n</head>\n<body>\n' +
+    '<link rel="stylesheet" href="/zen.css?v=' + ASSET_VERSION + '">\n</head>\n<body data-scene="intro">\n' +
     '<canvas id="zen-canvas" aria-hidden="true"></canvas>\n' +
     '<header class="zen-top"><div class="zen-top-inner"><a class="zen-brand" href="/"><img src="/mark-96.png" width="96" height="96" alt="">Poojapathvala</a>' +
     '<nav class="zen-nav" aria-label="Tools">' + navLinks('en', '/zen') + '</nav>' +
     '<details class="zen-menu"><summary>Menu</summary><nav class="zen-menu-list" aria-label="Tools">' + navLinks('en', '/zen') + '</nav></details></div></header>\n' +
-    '<section class="zen-release"><h1>Write a thought or burden to release…</h1>' +
+
+    '<div class="zen-progress" id="zen-progress" hidden>' +
+    '<ol class="zen-steps-bar"><li>Release</li><li>Breathe</li><li>Let go</li></ol>' +
+    '<div class="zen-clock-track" aria-hidden="true"><div class="zen-clock-bar" id="zen-clock-bar"></div></div>' +
+    '<p class="zen-clock" id="zen-clock" aria-live="off">1:00</p></div>\n' +
+
+    '<main class="zen-main">' +
+    '<section class="zen-card zen-intro" id="zen-intro" aria-labelledby="zen-intro-title">' +
+    '<p class="zen-eyebrow">A 3-minute guided journey</p>' +
+    '<h1 id="zen-intro-title">Release, breathe and let go</h1>' +
+    '<p class="zen-lede">Three steps of one minute each. Each step leads into the next, and you can use sound or go in silence.</p>' +
+    '<ol class="zen-journey-list">' +
+    '<li><strong>1 · Release · 60 seconds</strong><span>Write down one thought you are carrying. It turns to stardust and drifts away.</span></li>' +
+    '<li><strong>2 · Breathe · 60 seconds</strong><span>Follow the breathing light. Breathe in as it rises, and out as it falls.</span></li>' +
+    '<li><strong>3 · Let go · 60 seconds</strong><span>Draw in the sand, then watch it fade. Nothing you draw is kept.</span></li>' +
+    '</ol>' +
+    '<div class="zen-actions"><button type="button" class="zen-primary" id="zen-begin-journey">Begin the journey</button>' +
+    '<button type="button" class="zen-ghost" id="zen-free-open">Free play instead</button></div>' +
+    '<p class="zen-note">Nothing is stored or sent. Sound and the microphone are optional.</p>' +
+    '</section>' +
+
+    '<section class="zen-card zen-phase zen-phase-top" id="zen-phase-release" hidden aria-labelledby="zen-h-release">' +
+    '<p class="zen-eyebrow">Step 1 of 3 · Release</p>' +
+    '<h1 id="zen-h-release">Write one thought you are carrying</h1>' +
+    '<p class="zen-lede">Keep it short. When you release it, it turns to stardust and drifts away. You do not have to explain it.</p>' +
     '<label class="sr-only" for="zen-thought">A thought or burden to release</label>' +
     '<input id="zen-thought" type="text" autocomplete="off" maxlength="120" placeholder="e.g. overthinking the future">' +
-    '<p class="zen-steps"><b>1</b> Write &nbsp;·&nbsp; <b>2</b> Press Enter &nbsp;·&nbsp; <b>3</b> Breathe with the light</p></section>\n' +
+    '<div class="zen-actions"><button type="button" class="zen-primary" id="zen-release-btn">Release it</button>' +
+    '<button type="button" class="zen-next" id="zen-next-release">Continue to breathing →</button></div>' +
+    '<p class="zen-status" id="zen-release-msg" aria-live="polite"></p>' +
+    '</section>' +
+
+    '<section class="zen-card zen-phase zen-phase-top" id="zen-phase-breathe" hidden aria-labelledby="zen-h-breathe">' +
+    '<p class="zen-eyebrow">Step 2 of 3 · Breathe</p>' +
+    '<h1 id="zen-h-breathe">Follow the breathing light</h1>' +
+    '<p class="zen-lede">Breathe in as the light rises, and out as it falls. Let the breath be easy and unforced.</p>' +
+    '<div class="zen-actions"><button type="button" class="zen-next" id="zen-next-breathe">Continue to letting go →</button></div>' +
+    '</section>' +
+
+    '<section class="zen-card zen-phase zen-phase-top" id="zen-phase-letgo" hidden aria-labelledby="zen-h-letgo">' +
+    '<p class="zen-eyebrow">Step 3 of 3 · Let go</p>' +
+    '<h1 id="zen-h-letgo">Draw in the sand, then watch it fade</h1>' +
+    '<p class="zen-lede">Move slowly. Everything you draw fades, as everything does.</p>' +
+    '<div class="zen-actions">' +
+    '<button type="button" data-action="undo" disabled>Undo</button>' +
+    '<button type="button" data-action="clear" disabled>Clear</button>' +
+    '<button type="button" data-action="sweep">Sweep to night sky</button>' +
+    '<button type="button" class="zen-primary" id="zen-finish">Finish early</button></div>' +
+    '</section>' +
+
+    '<section class="zen-card zen-intro" id="zen-phase-done" hidden aria-labelledby="zen-h-done">' +
+    '<p class="zen-eyebrow">Journey complete</p>' +
+    '<h1 id="zen-h-done">Notice how you feel now</h1>' +
+    '<p class="zen-lede">The thought has been released, the breath has slowed, and the sand has let go. Carry a little of this stillness with you.</p>' +
+    '<div class="zen-actions"><button type="button" class="zen-primary" id="zen-again">Start again</button>' +
+    '<button type="button" data-action="save">Save image</button>' +
+    '<button type="button" class="zen-ghost" id="zen-free-open2">Free play</button></div>' +
+    '</section>' +
+    '</main>\n' +
+
+    '<div class="zen-breathrow" id="zen-breathrow" hidden>' +
+    '<p id="zen-in" class="zen-breath on">Breathe in · 5 seconds</p><p id="zen-out" class="zen-breath">Breathe out · 5 seconds</p></div>\n' +
+
     '<div class="zen-preset" id="zen-preset" hidden><p id="zen-preset-msg"></p><button type="button" id="zen-begin">Begin with sound</button></div>\n' +
-    '<div class="zen-breathrow"><p id="zen-in" class="zen-breath on">Breathe in · 4 seconds</p><p id="zen-out" class="zen-breath">Breathe out · 6 seconds</p></div>\n' +
-    '<footer class="zen-dock">' +
+
+    '<div class="zen-veil" id="zen-veil" aria-live="polite"><p id="zen-veil-text"></p></div>\n' +
+
+    '<footer class="zen-dock" id="zen-dock" hidden aria-label="Free play">' +
+    '<div class="zen-dock-head"><p class="zen-dock-title">Free play</p><button type="button" id="zen-free-close">Back to the journey</button></div>' +
     '<section class="zen-panel" id="zen-panel-draw" aria-labelledby="zen-h-draw"><h2 id="zen-h-draw">Draw</h2><div class="zen-row">' +
     '<button type="button" data-brush="sand" aria-pressed="true">Gold sand</button>' +
     '<button type="button" data-brush="silk" aria-pressed="false">Silk flow</button></div>' +
-    '<div class="zen-row"><button type="button" id="zen-sweep">Sweep to night sky</button><button type="button" id="zen-capture" aria-label="Save this moment as an image">Save image</button></div>' +
+    '<div class="zen-row"><button type="button" data-action="undo" disabled>Undo</button><button type="button" data-action="clear" disabled>Clear</button>' +
+    '<button type="button" data-action="sweep">Sweep to night sky</button>' +
+    '<button type="button" data-action="save">Save image</button></div>' +
     '<p class="zen-note">Everything you draw fades. That is the point.</p></section>' +
     '<section class="zen-panel" id="zen-panel-candle" aria-labelledby="zen-h-candle"><h2 id="zen-h-candle">Candle</h2><div class="zen-row">' +
-    '<button type="button" id="zen-candle" aria-pressed="false">Blow it out</button>' +
-    '<button type="button" id="zen-mic" aria-pressed="false">Blow with microphone</button></div>' +
-    '<p class="zen-note" id="zen-mic-status" aria-live="polite">Click the flame, or blow with the microphone on.</p></section>' +
-    '<section class="zen-panel" id="zen-panel-breathe" aria-labelledby="zen-h-breathe"><h2 id="zen-h-breathe">Breathing sound</h2><div class="zen-row">' +
+    '<button type="button" id="zen-candle" aria-pressed="false">Light a candle</button>' +
+    '<button type="button" id="zen-mic" aria-pressed="false" hidden>Blow with microphone</button></div>' +
+    '<label class="zen-check"><input type="checkbox" id="zen-mic-opt"> Use the microphone to blow out the candle (optional)</label>' +
+    '<p class="zen-note" id="zen-mic-status" aria-live="polite">Tap Light a candle to begin.</p></section>' +
+    '<section class="zen-panel" id="zen-panel-breathe" aria-labelledby="zen-h-breathe2"><h2 id="zen-h-breathe2">Breathing sound</h2><div class="zen-row">' +
     '<button type="button" id="zen-bilateral" aria-pressed="false">Off</button></div>' +
+    '<label class="zen-slider"><span>Level</span><input type="range" id="zen-bilateral-level" min="0" max="100" value="60" aria-label="Breathing sound level"></label>' +
     '<p class="zen-note">Headphones give the full effect. The sound moves left and right with the light.</p></section>' +
-    '<section class="zen-panel" id="zen-panel-sound" aria-labelledby="zen-h-sound"><h2 id="zen-h-sound">Soundscape</h2><div class="zen-row">' +
+    '<section class="zen-panel zen-mixer" id="zen-panel-sound" aria-labelledby="zen-h-sound"><h2 id="zen-h-sound">Sound mixer</h2>' +
+    '<div class="zen-row"><button type="button" id="zen-mute" aria-pressed="false">Mute all</button>' +
     '<button type="button" id="zen-bowl">Strike singing bowl</button></div>' +
+    '<label class="zen-slider"><span>Master</span><input type="range" id="zen-master" min="0" max="100" value="100" aria-label="Master volume"></label>' +
     '<label class="zen-slider"><span>Rain</span><input type="range" id="zen-rain" min="0" max="100" value="0" aria-label="Rain volume"></label>' +
     '<label class="zen-slider"><span>River</span><input type="range" id="zen-river" min="0" max="100" value="0" aria-label="River volume"></label>' +
     '<label class="zen-slider"><span>Tanpura</span><input type="range" id="zen-drone" min="0" max="100" value="0" aria-label="Tanpura drone volume"></label></section>' +
