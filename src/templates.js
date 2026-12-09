@@ -1641,7 +1641,14 @@ export function zenPage({ origin }) {
     '<section class="zen-card zen-phase zen-phase-top" id="zen-phase-release" hidden aria-labelledby="zen-h-release">' +
     '<p class="zen-eyebrow">Step 1 of 3 · Release</p>' +
     '<h1 id="zen-h-release">Write one thought you are carrying</h1>' +
-    '<p class="zen-lede">Keep it short. When you release it, it turns to stardust and drifts away. You do not have to explain it.</p>' +
+    '<p class="zen-lede">Keep it short. When you release it, it is written on a paper card and burns, and the ash drifts away. You do not have to explain it.</p>' +
+    '<div class="zen-prompts" role="group" aria-label="Optional prompts">' +
+    '<span class="zen-prompts-label">Optional prompts</span>' +
+    '<button type="button" class="zen-chip" data-prompt="cannot" aria-pressed="false">Something I cannot control</button>' +
+    '<button type="button" class="zen-chip" data-prompt="regret" aria-pressed="false">Something I regret</button>' +
+    '<button type="button" class="zen-chip" data-prompt="accept" aria-pressed="false">Something I need to accept</button>' +
+    '</div>' +
+    '<p class="zen-prompt-line" id="zen-prompt-line" aria-live="polite"></p>' +
     '<label class="sr-only" for="zen-thought">A thought or burden to release</label>' +
     '<input id="zen-thought" type="text" autocomplete="off" maxlength="120" placeholder="e.g. overthinking the future">' +
     '<div class="zen-actions"><button type="button" class="zen-primary" id="zen-release-btn">Release it</button>' +

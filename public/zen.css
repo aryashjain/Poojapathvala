@@ -131,3 +131,11 @@ body[data-scene="breathe"] .zen-breathrow { display: flex; }
 /* The scene sets what is visible: the sky stays, the text follows the step */
 body[data-scene="letgo"] .zen-breath, body[data-scene="release"] .zen-breath { display: none; }
 body[data-scene="free"] .zen-main { display: none; }
+
+/* Optional prompts for the Release step. They are chips; tapping one again clears it. */
+.zen-prompts { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; align-items: center; margin: .4rem 0 .2rem; }
+.zen-prompts-label { width: 100%; text-align: center; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #b9a77f); }
+.zen-chip { font: inherit; font-size: .9rem; padding: .4rem .85rem; border-radius: 999px; border: 1px solid rgba(233,213,176,.35); background: transparent; color: var(--ink, #f1e4c8); cursor: pointer; }
+.zen-chip[aria-pressed="true"] { background: rgba(246,200,120,.18); border-color: var(--gold-strong, #e0b35e); }
+.zen-chip:focus-visible { outline: 2px solid var(--gold-strong, #e0b35e); outline-offset: 2px; }
+.zen-prompt-line { min-height: 1.4em; text-align: center; font-style: italic; color: var(--muted, #b9a77f); margin: .4rem 0 0; }

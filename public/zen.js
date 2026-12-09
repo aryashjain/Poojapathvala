@@ -1,5 +1,5 @@
 // The Zen journey: three one-minute steps (Release, Breathe, Let go), then a free play space with every tool.
-// Thoughts dissolve into stardust, a light breathes with you, sand takes your drawing and lets it fade.
+// Thoughts are written on a paper card and burn; the ash drifts away as stardust. A light breathes with you, sand takes your drawing and lets it fade.
 // The candle and microphone are optional and only in free play. All drawn and synthesised on the client; nothing is stored.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -90,7 +90,7 @@
     stepIdx = i;
     var step = STEPS[i];
     stepEnd = performance.now() + step.secs * 1000;
-    if (step.id === 'release') { input.value = ''; input.disabled = false; $('zen-release-msg').textContent = ''; }
+    if (step.id === 'release') { burn = null; resetPrompts(); input.value = ''; input.disabled = false; $('zen-release-msg').textContent = ''; }
     showScene(step.id);
     startClock();
   }
@@ -139,35 +139,176 @@
   function trackY(x) { return H * 0.6 + Math.sin((x / W) * Math.PI * 2 * 1.1) * H * 0.018; }
   function breathVisible() { return scene === 'breathe' || scene === 'free' || scene === 'intro' || scene === 'done'; }
 
-  // ---- release: a typed worry crumbles into stardust ----
-  function release(text) {
-    var off = document.createElement('canvas'), octx = off.getContext('2d'), fs = 22;
-    octx.font = fs + 'px Georgia, serif';
-    var w = Math.ceil(octx.measureText(text).width) + 8;
-    off.width = w; off.height = fs * 2;
-    octx.font = fs + 'px Georgia, serif'; octx.fillStyle = '#fff'; octx.textBaseline = 'middle';
-    octx.fillText(text, 4, fs);
-    var data = octx.getImageData(0, 0, off.width, off.height).data;
+  // ---- release: the thought is written on a paper card, and the card burns. Ash drifts away as stardust. ----
+  var PROMPTS = {
+    cannot: { label: 'Something I cannot control', ask: 'Write the part you cannot control. You can let it go here.' },
+    regret: { label: 'Something I regret', ask: 'Write one regret. It does not need to be fixed here.' },
+    accept: { label: 'Something I need to accept', ask: 'Write what you need to accept. Accepting is not the same as agreeing.' },
+  };
+  var chosenPrompt = null;
+  function paintPrompts() {
+    document.querySelectorAll('[data-prompt]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-prompt') === chosenPrompt ? 'true' : 'false');
+    });
+    $('zen-prompt-line').textContent = chosenPrompt ? PROMPTS[chosenPrompt].ask : '';
+  }
+  function resetPrompts() { chosenPrompt = null; paintPrompts(); }
+  document.querySelectorAll('[data-prompt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.getAttribute('data-prompt');
+      chosenPrompt = chosenPrompt === key ? null : key;
+      paintPrompts();
+    });
+  });
+
+  // The burn is drawn on the main canvas each frame (drawFrame clears it), so the sky stays behind the paper.
+  var bctx = ctx;
+  var burn = null, sparks = [], BURN_MS = 7000;
+  function wrapLines(p, text, maxW, maxLines) {
+    var words = String(text).split(' '), lines = [], line = '';
+    words.forEach(function (w) {
+      var test = line ? line + ' ' + w : w;
+      if (p.measureText(test).width > maxW && line) { lines.push(line); line = w; } else { line = test; }
+    });
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].slice(0, -3) + '...'; }
+    return lines;
+  }
+  // The paper: cream, ruled, with the optional prompt as a small heading and the thought in the middle.
+  function paperFor(text, label, w, h) {
+    var c = document.createElement('canvas');
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    var p = c.getContext('2d');
+    p.scale(dpr, dpr);
+    var g = p.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#fbf3dc'); g.addColorStop(1, '#e9d8ae');
+    p.fillStyle = g; p.fillRect(0, 0, w, h);
+    p.strokeStyle = 'rgba(120,96,60,0.12)'; p.lineWidth = 1;
+    for (var y = 34; y < h; y += 26) { p.beginPath(); p.moveTo(14, y); p.lineTo(w - 14, y); p.stroke(); }
+    p.fillStyle = '#4a3a24'; p.textAlign = 'center'; p.textBaseline = 'middle';
+    if (label) { p.font = '13px Georgia, serif'; p.fillText(label.toUpperCase(), w / 2, 18); }
+    p.font = '22px Georgia, serif';
+    var lines = wrapLines(p, text, w - 48, 3);
+    var top = h / 2 + (label ? 8 : 0) - (lines.length - 1) * 16;
+    lines.forEach(function (l, i) { p.fillText(l, w / 2, top + i * 32); });
+    return c;
+  }
+  function startBurn(text) {
     var r = input.getBoundingClientRect();
-    var ox = r.left + r.width / 2 - w / 2, oy = r.top + r.height / 2 - fs;
-    for (var y = 0; y < off.height; y += 3) for (var x = 0; x < off.width; x += 3) {
-      if (data[(y * off.width + x) * 4 + 3] > 120 && dust.length < MAX_DUST) {
-        dust.push({ x: ox + x, y: oy + y, vx: (Math.random() - 0.5) * 0.9, vy: 0.2 + Math.random() * 0.8, a: 0.95, r: 0.8 + Math.random() * 1.2, ph: Math.random() * 6.28 });
-      }
-    }
+    var w = Math.min(640, Math.max(300, r.width + 60)), h = 140;
+    burn = {
+      x: W / 2 - w / 2, y: r.top + r.height / 2 - h / 2, w: w, h: h,
+      start: performance.now(), dur: BURN_MS,
+      paper: paperFor(text, chosenPrompt ? PROMPTS[chosenPrompt].label : '', w, h),
+    };
+    input.value = '';
+    input.disabled = true;
+    $('zen-release-msg').textContent = 'Let it burn.';
   }
   function releaseThought() {
+    if (burn) return;
     var text = input.value.trim().slice(0, 120);
-    if (!text) { $('zen-release-msg').textContent = 'You can release without writing anything. Press Continue when you are ready.'; return; }
-    input.value = '';
-    release(text);
-    input.disabled = true;
-    $('zen-release-msg').textContent = 'Released. It is turning to stardust, and it can drift away now.';
+    if (!text) { $('zen-release-msg').textContent = 'You can continue without writing anything, or write one thought first.'; return; }
+    startBurn(text);
   }
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); releaseThought(); }
   });
   $('zen-release-btn').addEventListener('click', releaseThought);
+
+  // Flame tongues rising from the burn edge. Two layers, flickering at different speeds.
+  function drawTongues(edge, t, p) {
+    var fade = Math.min(1, (1 - p) * 2.2 + 0.25);
+    bctx.save();
+    bctx.globalCompositeOperation = 'lighter';
+    [
+      { amp: 58 * fade, speed: 1.0, phase: 0, c0: 'rgba(255,190,70,0.85)', c1: 'rgba(255,90,20,0.45)' },
+      { amp: 34 * fade, speed: 1.7, phase: 1.7, c0: 'rgba(255,245,160,0.8)', c1: 'rgba(255,130,40,0.35)' },
+    ].forEach(function (ly) {
+      bctx.beginPath();
+      bctx.moveTo(edge[0].x, edge[0].y + 2);
+      edge.forEach(function (pt) {
+        var n = 0.5 + 0.3 * Math.sin(pt.x * 0.07 + t * 3.1 * ly.speed + ly.phase) + 0.2 * Math.sin(pt.x * 0.21 - t * 7.3 * ly.speed);
+        bctx.lineTo(pt.x, pt.y - ly.amp * Math.max(0.12, Math.min(1, n)));
+      });
+      bctx.lineTo(edge[edge.length - 1].x, edge[edge.length - 1].y + 2);
+      bctx.closePath();
+      var grad = bctx.createLinearGradient(0, edge[0].y, 0, edge[0].y - ly.amp);
+      grad.addColorStop(0, ly.c0); grad.addColorStop(0.6, ly.c1); grad.addColorStop(1, 'rgba(255,60,10,0)');
+      bctx.fillStyle = grad;
+      bctx.shadowColor = 'rgba(255,110,30,0.8)'; bctx.shadowBlur = 14;
+      bctx.fill();
+    });
+    bctx.restore();
+  }
+  function drawBurn(now) {
+    if (!burn) return;
+    var p = Math.min(1, (now - burn.start) / burn.dur);
+    if (p >= 1) { finishBurn(); return; }
+    var t = (now - t0) / 1000;
+    var front = burn.y + burn.h * (1 - p);   // the paper above the front is still there; below it is ash
+    var x0 = burn.x, x1 = burn.x + burn.w, edge = [];
+    for (var x = x0; x <= x1; x += 6) {
+      var n = 6 * Math.sin((x - x0) * 0.06 + t * 2.7) + 3.5 * Math.sin((x - x0) * 0.19 - t * 4.3) + 2 * Math.sin((x - x0) * 0.47 + t * 9);
+      edge.push({ x: x, y: front + n });
+    }
+
+    // remaining paper, clipped to the jagged edge
+    bctx.save();
+    bctx.beginPath();
+    bctx.moveTo(x0, burn.y);
+    bctx.lineTo(x1, burn.y);
+    for (var i = edge.length - 1; i >= 0; i--) bctx.lineTo(edge[i].x, edge[i].y);
+    bctx.closePath();
+    bctx.clip();
+    bctx.drawImage(burn.paper, burn.x, burn.y, burn.w, burn.h);
+    var scorch = bctx.createLinearGradient(0, front - 46, 0, front + 8);
+    scorch.addColorStop(0, 'rgba(60,30,8,0)');
+    scorch.addColorStop(0.7, 'rgba(40,18,4,0.55)');
+    scorch.addColorStop(1, 'rgba(20,8,0,0.92)');
+    bctx.fillStyle = scorch;
+    bctx.fillRect(x0, front - 46, burn.w, 56);
+    bctx.restore();
+
+    // hot line along the edge, then the flames
+    bctx.save();
+    bctx.globalCompositeOperation = 'lighter';
+    bctx.beginPath();
+    edge.forEach(function (pt, k) { if (k === 0) bctx.moveTo(pt.x, pt.y); else bctx.lineTo(pt.x, pt.y); });
+    bctx.shadowColor = 'rgba(255,120,30,0.9)'; bctx.shadowBlur = 16;
+    bctx.strokeStyle = 'rgba(255,200,100,0.9)'; bctx.lineWidth = 2.2;
+    bctx.stroke();
+    bctx.restore();
+    drawTongues(edge, t, p);
+
+    // sparks rise, ash drifts down as the paper burns away, and a little smoke lifts
+    for (var k = 0; k < 4; k++) {
+      var e = edge[Math.floor(Math.random() * edge.length)];
+      sparks.push({ x: e.x + (Math.random() - 0.5) * 6, y: e.y - 2, vx: (Math.random() - 0.5) * 1.2, vy: -(0.8 + Math.random() * 2), a: 1, r: 0.8 + Math.random() * 1.4 });
+    }
+    for (var j = 0; j < 2 && dust.length < MAX_DUST; j++) {
+      var a = edge[Math.floor(Math.random() * edge.length)];
+      dust.push({ x: a.x, y: a.y, vx: (Math.random() - 0.5) * 0.8, vy: 0.2 + Math.random() * 0.6, a: 0.9, r: 0.8 + Math.random() * 1.4, ph: Math.random() * 6.28, ash: true });
+    }
+    if (Math.random() < 0.5) {
+      var s = edge[Math.floor(Math.random() * edge.length)];
+      puffs.push({ x: s.x, y: s.y - 6, vx: 0.1, vy: -0.5, r: 6, a: 0.12 });
+    }
+    bctx.save();
+    bctx.globalCompositeOperation = 'lighter';
+    sparks = sparks.filter(function (q) { return q.a > 0.02; });
+    sparks.forEach(function (q) {
+      q.x += q.vx; q.y += q.vy; q.vy *= 0.985; q.a -= 0.02;
+      bctx.fillStyle = 'rgba(255,170,60,' + Math.max(0, q.a).toFixed(3) + ')';
+      bctx.shadowColor = 'rgba(255,120,30,0.9)'; bctx.shadowBlur = 6;
+      bctx.beginPath(); bctx.arc(q.x, q.y, q.r, 0, 6.283); bctx.fill();
+    });
+    bctx.restore();
+  }
+  function finishBurn() {
+    burn = null;
+    $('zen-release-msg').textContent = 'Gone. What remains drifts away as stardust.';
+  }
 
   // ---- brush: sand takes your strokes and fades them; undo and clear work on whole strokes ----
   function addMark(x, y, vx, vy) {
@@ -446,6 +587,7 @@
       ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283); ctx.fill();
     });
 
+    drawBurn(now);
     readMic();
     requestAnimationFrame(drawFrame);
   }
