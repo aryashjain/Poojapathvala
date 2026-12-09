@@ -1994,7 +1994,7 @@ export function pranayamaPage({ origin }) {
 
     '<section class="pr-card pr-stage pr-experience" aria-labelledby="pr-experience-title">' +
     '<h2 id="pr-experience-title" class="sr-only">Breathing experience</h2>' +
-    '<div class="pr-circle-wrap"><div class="pr-circle" id="pr-circle" data-phase="rest" aria-hidden="true"></div></div>' +
+    '<div class="pr-circle-wrap"><div class="pr-circle" id="pr-circle" data-phase="rest" aria-hidden="true"><span class="pr-om">ॐ</span></div></div>' +
     '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready to begin?</p>' +
     '<p class="pr-count" id="pr-count" aria-hidden="true">—</p>' +
     '<p class="pr-round" id="pr-round">Find a comfortable position and relax.</p>' +

@@ -33,6 +33,10 @@
 /* ---- guided breathing layout ---- */
 .pr-experience { padding-top: 1.6rem; padding-bottom: 1.6rem; background: linear-gradient(180deg, var(--surface, #fff), var(--accent-soft, #f7e6dc)); }
 .pr-experience .pr-circle-wrap { width: min(78vw, 340px); }
+/* The breathing circle is a quiet outline with an Om sign, not a solid colour. It still grows and shrinks with the breath. */
+.pr-experience .pr-circle { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #fffdf7, var(--bg, #fbfaf6)); border: 2px solid var(--accent, #b4532a); box-shadow: 0 0 0 12px rgba(180, 83, 42, .07); }
+.pr-experience .pr-circle[data-phase="rest"] { opacity: 1; }
+.pr-om { font-family: var(--serif); font-size: clamp(4.5rem, 22vw, 7.5rem); line-height: 1; color: var(--accent, #b4532a); user-select: none; }
 .pr-experience .pr-phase { font-size: 1.45rem; }
 .pr-experience .pr-count { font-size: 3.4rem; }
 .pr-big { min-width: 14rem; min-height: 3.2rem; font-size: 1.1rem; }
