@@ -14,13 +14,33 @@ export const TAROT_CSS = `
 .reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .5rem 0 1rem; }
 .streak { margin-left: auto; font-family: var(--sans); font-size: .9rem; font-weight: 700; color: var(--accent); }
 .status { font-family: var(--sans); font-size: .95rem; color: var(--muted); }
+.reading-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0; }
+.reading-actions[hidden] { display: none; }
+.btn:disabled { opacity: .6; cursor: default; filter: none; }
+.btn-small { padding: .4rem .9rem; font-size: .85rem; }
+.summary { margin: 0 0 1rem; padding: 1.1rem 1.3rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); font-family: var(--sans); }
+.summary h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.summary-headline { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 .5rem; }
+.summary-lines { margin: 0 0 .6rem; padding-left: 1.1rem; line-height: 1.55; }
+.summary p { margin: .35rem 0; font-size: .95rem; line-height: 1.5; }
+.summary-prompt { color: var(--accent); }
+.reading-cards { list-style: none; padding: 0; margin: 1rem 0 0; font-family: var(--sans); font-size: .95rem; line-height: 1.8; }
+.saved { margin-top: 2rem; }
+.saved[hidden] { display: none; }
+.saved h2 { font-size: 1.2rem; margin: 0 0 .6rem; }
+.saved-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
+.saved-item { padding: .9rem 1.1rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); font-family: var(--sans); }
+.saved-head, .saved-detail { margin: 0 0 .3rem; font-size: .92rem; line-height: 1.5; }
+.saved-detail { color: var(--muted); }
+.saved-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
 
 /* The face-down row: tap a card to choose it. Overlaps slightly and scrolls sideways on small screens. */
 .fan { display: flex; align-items: center; justify-content: center; overflow-x: auto; padding: 1.6rem 1rem 1.4rem; margin: .5rem 0 0; border-radius: 16px; background: linear-gradient(180deg, #1b1726, #110e19); border: 1px solid #2d2640; box-shadow: inset 0 0 40px rgba(0, 0, 0, .35); -webkit-overflow-scrolling: touch; }
 .fan:empty { display: none; }
 .fan .tcard { width: 92px; height: 138px; flex: none; margin-left: -64px; }
 .fan .tcard:first-child { margin-left: 0; }
-.fan .tcard.pick { transition: transform .2s ease; }
+.fan .tcard.pick { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.fan .tcard.pick:active { transform: translateY(-4px) scale(.96); transition-duration: .08s; }
 .fan .tcard.pick:hover, .fan .tcard.pick:focus-visible { transform: translateY(-14px); z-index: 2; }
 .fan .tcard-back { font-size: .8rem; }
 
@@ -30,7 +50,7 @@ export const TAROT_CSS = `
 
 .tcard { width: 150px; height: 230px; perspective: 900px; cursor: pointer; outline: none; }
 .tcard:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); border-radius: 12px; }
-.tcard-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.tcard-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3, 1.25, .45, 1); }
 .tcard.flipped .tcard-inner { transform: rotateY(180deg); }
 .tcard-back, .tcard-face { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 10px 22px rgba(0, 0, 0, .18); }
 .tcard-back { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #3b2f5c, #1d1733 70%); color: #f4e6c4; border: 3px double #c9a45c; font-size: 1rem; letter-spacing: .3em; }
@@ -148,15 +168,31 @@ export const TAROT_JS = `
   var results = document.getElementById('tarot-results');
   var status = document.getElementById('tarot-status');
   var streakEl = document.getElementById('tarot-streak');
+  var actionsEl = document.getElementById('tarot-actions');
+  var saveBtn = document.getElementById('tarot-save');
+  var shareBtn = document.getElementById('tarot-share');
+  var savedEl = document.getElementById('tarot-saved');
+  var savedList = document.getElementById('tarot-saved-list');
   var FAN_SIZE = 22;
+  var SAVED_KEY = 'tarot-saved';
+  var MAX_SAVED = 20;
   var current = 'three';
   var deck = [];
   var fan = [];
   var table = [];
+  var lastReading = null;
+  var viewingSaved = false;
 
   var ROMAN = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
   var RANK = { 1: 'Ace', 11: 'Page', 12: 'Knight', 13: 'Queen', 14: 'King' };
   var GLYPH = { major: '✦', wands: '🔥', cups: '🌊', swords: '⚔', pentacles: '✺' };
+  var REFLECT = {
+    daily: 'What would change if you carried this card with you today?',
+    three: 'What from the past are you ready to release, and what does the present need from you?',
+    yesno: 'If the answer were certain, what would your next small step be?',
+    love: 'What does the outcome card ask of you in this relationship?',
+    career: 'Which part of the advice can you act on this week?',
+  };
 
   function esc(text) {
     return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -187,10 +223,12 @@ export const TAROT_JS = `
       }
     };
   }
+  function buzz(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (error) {}
+  }
   function needed() {
     return spreads[current].positions.length;
   }
-
   function reshuffle() {
     deck = shuffle(cards);
   }
@@ -235,11 +273,29 @@ export const TAROT_JS = `
     return el;
   }
 
-  // Choosing a card: it leaves the row and turns over in the next position.
+  // The chosen card travels from its place in the row to its slot, then turns over.
+  function flyIn(el, from) {
+    if (!from) {
+      requestAnimationFrame(function () { el.classList.add('flipped'); });
+      return;
+    }
+    var to = el.getBoundingClientRect();
+    var dx = from.left - to.left, dy = from.top - to.top;
+    el.style.transition = 'none';
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.08)';
+    void el.offsetWidth;
+    el.style.transition = 'transform .7s cubic-bezier(.2,.8,.2,1)';
+    el.style.transform = '';
+    setTimeout(function () { el.classList.add('flipped'); }, 460);
+  }
+
+  // Choosing a card: it leaves the row, flies to its position and turns over.
   function choose(item) {
     if (table.length >= needed()) return;
     var index = fan.indexOf(item);
     if (index === -1) return;
+    var source = fanEl.children[index];
+    var from = source ? source.getBoundingClientRect() : null;
     fan.splice(index, 1);
     table.push(item);
     var position = table.length - 1;
@@ -253,7 +309,8 @@ export const TAROT_JS = `
     var el = buildFace(item, position);
     slot.appendChild(el);
     stage.appendChild(slot);
-    requestAnimationFrame(function () { el.classList.add('flipped'); });
+    flyIn(el, from);
+    buzz(12);
     addResult(position);
 
     renderFan();
@@ -317,23 +374,89 @@ export const TAROT_JS = `
     var sign = item.card.tone === 'p' ? 1 : item.card.tone === 'n' ? -1 : 0;
     return item.reversed ? -sign : sign;
   }
-
-  function scoreHtml() {
-    var total = table.reduce(function (sum, item) { return sum + contribution(item); }, 0);
-    var max = table.length;
+  function score(items) {
+    var total = items.reduce(function (sum, item) { return sum + contribution(item); }, 0);
+    var max = items.length;
     var pct = max ? Math.round((total + max) / (2 * max) * 100) : 0;
     var band = pct >= 70 ? 'Favourable' : pct >= 40 ? 'Mixed' : 'Challenging';
-    var parts = table.map(function (item, index) {
+    return { total: total, pct: pct, band: band };
+  }
+  function scoreHtml(s, items) {
+    var parts = items.map(function (item, index) {
       var c = contribution(item);
-      return spreads[current].positions[index] + ' ' + (c > 0 ? '+1' : c < 0 ? '\u22121' : '0');
-    }).join(' \u00b7 ');
+      return spreads[current].positions[index] + ' ' + (c > 0 ? '+1' : c < 0 ? '−1' : '0');
+    }).join(' · ');
     return (
       '<div class="fate">' +
-      '<p class="fate-score">Tarot score <strong>' + (total > 0 ? '+' : '') + total + '</strong></p>' +
-      '<p class="fate-pct">Fate <strong>' + pct + '%</strong> <span>' + band + '</span></p>' +
+      '<p class="fate-score">Tarot score <strong>' + (s.total > 0 ? '+' : '') + s.total + '</strong></p>' +
+      '<p class="fate-pct">Fate <strong>' + s.pct + '%</strong> <span>' + s.band + '</span></p>' +
       '<p class="fate-detail">' + esc(parts) + '</p>' +
       '<p class="fate-note">Worked out from the cards drawn: upright positive cards add 1, upright challenging cards take away 1, and reversed cards flip the sign.</p>' +
       '</div>'
+    );
+  }
+
+  // ---- summary: the overall picture, each position in turn, and what to reflect on ----
+  function firstSentence(text) {
+    var part = String(text).split('. ')[0];
+    return /[.!?]$/.test(part) ? part : part + '.';
+  }
+  function nameOf(item) {
+    return item.card.name + (item.reversed ? ' (reversed)' : '');
+  }
+  function summarize(items, s) {
+    var headline = s.pct >= 70 ? 'The cards lean favourable.' : s.pct >= 40 ? 'The cards are mixed.' : 'The cards point to a challenging stretch.';
+    var lines = [];
+    if (current === 'yesno' && items[0]) lines.push('The answer is ' + verdict(items[0]) + '.');
+    items.forEach(function (item, index) {
+      lines.push(spreads[current].positions[index] + ': ' + nameOf(item) + '. ' + firstSentence(meaningOf(item)));
+    });
+    var ranked = items.map(function (item, index) { return { item: item, c: contribution(item), index: index }; });
+    var best = ranked.slice().sort(function (a, b) { return b.c - a.c; })[0];
+    var worst = ranked.slice().sort(function (a, b) { return a.c - b.c; })[0];
+    var encouraging = best && best.c > 0 ? spreads[current].positions[best.index] + ': ' + nameOf(best.item) : '';
+    var demanding = worst && worst.c < 0 ? spreads[current].positions[worst.index] + ': ' + nameOf(worst.item) : '';
+    return { headline: headline, lines: lines, encouraging: encouraging, demanding: demanding, prompt: REFLECT[current] };
+  }
+  function summaryHtml(sum) {
+    return (
+      '<section class="summary" aria-labelledby="summary-title">' +
+      '<h3 id="summary-title">Summary</h3>' +
+      '<p class="summary-headline">' + esc(sum.headline) + '</p>' +
+      '<ul class="summary-lines">' + sum.lines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') + '</ul>' +
+      (sum.encouraging ? '<p><strong>Most encouraging:</strong> ' + esc(sum.encouraging) + '</p>' : '') +
+      (sum.demanding ? '<p><strong>Most demanding:</strong> ' + esc(sum.demanding) + '</p>' : '') +
+      '<p class="summary-prompt"><strong>Reflect:</strong> ' + esc(sum.prompt) + '</p>' +
+      '</section>'
+    );
+  }
+
+  // ---- a complete reading, kept for saving and sharing ----
+  function makeReading(question, items) {
+    var s = score(items);
+    return {
+      id: String(Date.now()) + '-' + String(randomInt(100000)),
+      date: isoDay(0),
+      spread: current,
+      label: spreads[current].label,
+      question: question,
+      cards: items.map(function (item, index) {
+        return { position: spreads[current].positions[index], name: item.card.name, reversed: item.reversed, meaning: firstSentence(meaningOf(item)) };
+      }),
+      total: s.total, pct: s.pct, band: s.band,
+      summary: summarize(items, s),
+    };
+  }
+  function readingHtml(r) {
+    var items = r.cards.map(function (c) {
+      return '<li><strong>' + esc(c.position) + ':</strong> ' + esc(c.name) + (c.reversed ? ' <span class="rev-tag">Reversed</span>' : '') + '</li>';
+    }).join('');
+    return (
+      (r.question ? '<p class="question"><strong>Your question:</strong> ' + esc(r.question) + '</p>' : '') +
+      summaryHtml(r.summary) +
+      '<div class="fate"><p class="fate-score">Tarot score <strong>' + (r.total > 0 ? '+' : '') + r.total + '</strong></p>' +
+      '<p class="fate-pct">Fate <strong>' + r.pct + '%</strong> <span>' + esc(r.band) + '</span></p></div>' +
+      '<ul class="reading-cards">' + items + '</ul>'
     );
   }
 
@@ -342,17 +465,215 @@ export const TAROT_JS = `
       updateStreak();
       showStreak();
     }
-    results.insertAdjacentHTML('afterbegin', scoreHtml());
     var question = document.getElementById('tarot-question').value.trim();
+    lastReading = makeReading(question, table);
+    viewingSaved = false;
+    results.insertAdjacentHTML('afterbegin', summaryHtml(lastReading.summary));
+    results.insertAdjacentHTML('afterbegin', scoreHtml(score(table), table));
     if (question) results.insertAdjacentHTML('afterbegin', '<p class="question"><strong>Your question:</strong> ' + esc(question) + '</p>');
     status.innerHTML = '<span class="done">Reading complete.</span>' + (current === 'daily' ? ' Come back tomorrow for your next daily card.' : '');
+    showActions(true);
     if (window.posthog) window.posthog.capture('tarot_reading_completed', { spread: current, cards_drawn: table.length });
   }
+
+  function showActions(canSave) {
+    actionsEl.hidden = false;
+    saveBtn.hidden = !canSave;
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Save reading';
+  }
+  function hideActions() {
+    actionsEl.hidden = true;
+    lastReading = null;
+  }
+
+  // ---- saved readings: kept in this browser only ----
+  function loadSaved() {
+    try {
+      var list = JSON.parse(readStorage(SAVED_KEY) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch (error) { return []; }
+  }
+  function storeSaved(list) {
+    writeStorage(SAVED_KEY, JSON.stringify(list.slice(0, MAX_SAVED)));
+  }
+  function saveReading() {
+    if (!lastReading) return;
+    var list = loadSaved();
+    list.unshift(lastReading);
+    storeSaved(list);
+    saveBtn.textContent = 'Saved';
+    saveBtn.disabled = true;
+    renderSaved();
+  }
+  function findSaved(id) {
+    return loadSaved().filter(function (r) { return r.id === id; })[0] || null;
+  }
+  function deleteSaved(id) {
+    storeSaved(loadSaved().filter(function (r) { return r.id !== id; }));
+    if (lastReading && lastReading.id === id) hideActions();
+    renderSaved();
+  }
+  function viewSaved(id) {
+    var r = findSaved(id);
+    if (!r) return;
+    stage.innerHTML = '';
+    fanEl.innerHTML = '';
+    fan = [];
+    table = [];
+    results.innerHTML = readingHtml(r);
+    lastReading = r;
+    viewingSaved = true;
+    status.textContent = 'Saved reading from ' + r.date + '.';
+    showActions(false);
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderSaved() {
+    var list = loadSaved();
+    savedEl.hidden = list.length === 0;
+    savedList.innerHTML = '';
+    list.forEach(function (r) {
+      var li = document.createElement('li');
+      li.className = 'saved-item';
+      var head = document.createElement('p');
+      head.className = 'saved-head';
+      var strong = document.createElement('strong');
+      strong.textContent = r.label + ' · ' + r.date;
+      head.appendChild(strong);
+      var detail = document.createElement('p');
+      detail.className = 'saved-detail';
+      detail.textContent = (r.question ? '“' + r.question + '” · ' : '') + r.cards.map(function (c) { return c.name + (c.reversed ? ' (reversed)' : ''); }).join(', ');
+      var row = document.createElement('div');
+      row.className = 'saved-actions';
+      [['view', 'View'], ['share', 'Share as card'], ['delete', 'Delete']].forEach(function (pair) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-ghost btn-small';
+        b.setAttribute('data-action', pair[0]);
+        b.setAttribute('data-id', r.id);
+        b.textContent = pair[1];
+        row.appendChild(b);
+      });
+      li.appendChild(head);
+      li.appendChild(detail);
+      li.appendChild(row);
+      savedList.appendChild(li);
+    });
+  }
+  savedList.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-action]');
+    if (!button) return;
+    var id = button.getAttribute('data-id');
+    var action = button.getAttribute('data-action');
+    if (action === 'view') viewSaved(id);
+    if (action === 'share') { var r = findSaved(id); if (r) shareReading(r); }
+    if (action === 'delete') deleteSaved(id);
+  });
+
+  // ---- share as a card: a 1080 x 1350 picture, shared where the device can, downloaded elsewhere ----
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    var words = String(text).split(" ");
+    var line = "";
+    var lines = [];
+    words.forEach(function (w) {
+      var test = line ? line + " " + w : w;
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else { line = test; }
+    });
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -3) + "...";
+    }
+    lines.forEach(function (l, i) { ctx.fillText(l, x, y + i * lineHeight); });
+    return y + lines.length * lineHeight;
+  }
+  function drawReadingCard(r) {
+    var W = 1080, H = 1350;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1b1726');
+    bg.addColorStop(0.55, '#3a2a4d');
+    bg.addColorStop(1, '#6b4a2b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    // a few stars, placed the same way every time
+    ctx.fillStyle = 'rgba(241,228,195,0.55)';
+    for (var s = 0; s < 60; s++) {
+      var sx = (s * 137) % W, sy = (s * 251) % (H * 0.5);
+      ctx.beginPath(); ctx.arc(sx, sy, 1.5 + (s % 3), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d9a85b';
+    ctx.font = '600 30px Helvetica, Arial, sans-serif';
+    ctx.fillText('TAROT READING', W / 2, 110);
+    ctx.fillStyle = '#e9c77b';
+    ctx.font = '64px Georgia, serif';
+    ctx.fillText(r.label, W / 2, 200);
+    ctx.fillStyle = '#f1e4c3';
+    ctx.font = 'italic 40px Georgia, serif';
+    wrapText(ctx, r.question ? '“' + r.question + '”' : 'A general reading', W / 2, 270, 880, 52, 3);
+    ctx.textAlign = 'left';
+    var y = 430;
+    var rowH = r.cards.length > 3 ? 120 : 150;
+    r.cards.forEach(function (c) {
+      ctx.fillStyle = '#f8efd6';
+      ctx.strokeStyle = '#c9a45c';
+      ctx.lineWidth = 3;
+      var rx = 110, rw = W - 220, ry = y, rh = rowH - 22;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(rx, ry, rw, rh, 22); else ctx.rect(rx, ry, rw, rh);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7a5a2b';
+      ctx.font = '600 24px Helvetica, Arial, sans-serif';
+      ctx.fillText(c.position.toUpperCase(), rx + 36, ry + 42);
+      ctx.fillStyle = '#2a2118';
+      ctx.font = '600 46px Georgia, serif';
+      ctx.fillText(c.name + (c.reversed ? '  (reversed)' : ''), rx + 36, ry + 102);
+      y += rowH;
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d9a85b';
+    ctx.font = '600 28px Helvetica, Arial, sans-serif';
+    ctx.fillText('FATE ' + r.pct + '% · ' + r.band.toUpperCase(), W / 2, y + 70);
+    ctx.fillStyle = '#f1e4c3';
+    ctx.font = '36px Georgia, serif';
+    wrapText(ctx, r.summary.headline, W / 2, y + 130, 860, 46, 2);
+    ctx.fillStyle = '#cfc6b0';
+    ctx.font = '26px Helvetica, Arial, sans-serif';
+    ctx.fillText('poojapathvala.in · for reflection and entertainment only', W / 2, H - 70);
+    return canvas;
+  }
+  function shareReading(r) {
+    var canvas = drawReadingCard(r);
+    canvas.toBlob(function (blob) {
+      if (!blob) { status.textContent = 'Could not make the picture on this device.'; return; }
+      var file = null;
+      try { file = new File([blob], 'tarot-reading.png', { type: 'image/png' }); } catch (error) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'My tarot reading' }).catch(function () {});
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'tarot-reading.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      status.textContent = 'Your reading card was saved as an image.';
+    }, 'image/png');
+  }
+  shareBtn.addEventListener('click', function () { if (lastReading) shareReading(lastReading); });
+  saveBtn.addEventListener('click', saveReading);
 
   function startReading() {
     table = [];
     stage.innerHTML = '';
     results.innerHTML = '';
+    hideActions();
     fill();
     status.textContent = 'Choose ' + needed() + (needed() === 1 ? ' card' : ' cards') + ' from the row.';
   }
@@ -386,11 +707,13 @@ export const TAROT_JS = `
       fanEl.innerHTML = '';
       stage.innerHTML = '';
       results.innerHTML = '';
+      hideActions();
       status.textContent = 'Spread changed. Tap Draw cards.';
     });
   });
 
   startReading();
   showStreak();
+  renderSaved();
 })();
 `;

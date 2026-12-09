@@ -945,8 +945,14 @@ export function tarotReaderPage({ origin }) {
     '<div class="fan" id="tarot-fan" role="group" aria-label="Face-down cards: tap one to choose it"></div>' +
     '<div class="stage" id="tarot-stage"></div>' +
     '<div class="results" id="tarot-results" aria-live="polite"></div>' +
+    '<div class="reading-actions" id="tarot-actions" hidden>' +
+    '<button type="button" class="btn btn-ghost" id="tarot-save">Save reading</button>' +
+    '<button type="button" class="btn" id="tarot-share">Share as card</button></div>' +
     '</div>' +
     '</section>' +
+    '<section class="saved" id="tarot-saved" aria-labelledby="saved-title" hidden><h2 id="saved-title">Saved readings</h2>' +
+    '<ul class="saved-list" id="tarot-saved-list"></ul>' +
+    '<p class="muted">Saved on this device only. Clearing your browser data removes them.</p></section>' +
     '<p class="reader-more"><a class="btn btn-ghost" href="/tarot/cards">Browse all 78 cards and their meanings</a></p>' +
     homeDrawSection(TAROT_LANG) +
     zenPill() +
