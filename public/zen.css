@@ -80,7 +80,7 @@ a { color: var(--gold); }
 .zen-card { pointer-events: auto; position: fixed; left: 50%; transform: translateX(-50%); width: min(600px, 92vw); box-sizing: border-box; padding: 1.2rem 1.3rem; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-align: center; max-height: 86vh; overflow-y: auto; }
 .zen-card[hidden] { display: none; }
 .zen-intro { top: 50%; transform: translate(-50%, -50%); }
-.zen-phase-top { top: calc(var(--top) + 1rem); transform: translateX(-50%); }
+.zen-phase-top { top: calc(var(--top) + 4.8rem); transform: translateX(-50%); }
 .zen-card h1 { margin: 0 0 .6rem; font-size: clamp(1.15rem, 2.6vw, 1.6rem); font-weight: 400; color: var(--gold); text-shadow: 0 0 18px rgba(246, 195, 90, .3); line-height: 1.3; }
 .zen-eyebrow { margin: 0 0 .3rem; font-size: .76rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); opacity: .85; }
 .zen-lede { margin: 0 0 .8rem; font-size: .95rem; line-height: 1.6; color: var(--muted); }
@@ -102,7 +102,7 @@ a { color: var(--gold); }
 .zen-check input { width: 1.05rem; height: 1.05rem; accent-color: var(--gold-strong); }
 
 /* Journey progress: three steps and a clock, at the top, out of the way of the sand */
-.zen-progress { position: fixed; top: calc(var(--top) + .5rem); left: 50%; transform: translateX(-50%); z-index: 6; width: min(520px, 92vw); text-align: center; pointer-events: none; }
+.zen-progress { position: fixed; top: calc(var(--top) + .6rem); left: 50%; transform: translateX(-50%); z-index: 6; width: min(520px, 92vw); text-align: center; pointer-events: none; }
 .zen-progress[hidden] { display: none; }
 .zen-steps-bar { list-style: none; display: flex; gap: .4rem; justify-content: center; margin: 0 0 .35rem; padding: 0; font-size: .78rem; letter-spacing: .06em; }
 .zen-steps-bar li { padding: .2rem .65rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
@@ -110,7 +110,7 @@ a { color: var(--gold); }
 .zen-steps-bar li.done { opacity: .6; }
 .zen-clock-track { height: 3px; border-radius: 999px; background: rgba(241, 217, 166, .18); overflow: hidden; }
 .zen-clock-bar { height: 100%; width: 0; background: var(--gold-strong); transition: width .3s linear; }
-.zen-clock { margin: .25rem 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.zen-clock { margin: .3rem 0 0; font-size: .85rem; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--muted); }
 
 /* Breathing labels: shown only during the Breathe step */
 .zen-breathrow[hidden] { display: none; }
