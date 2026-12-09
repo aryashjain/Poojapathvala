@@ -1,7 +1,7 @@
 ---
-title: "Bhaktamar Stotra (Hindi Bhasha)"
+title: "Bhaktamar Stotra Hindi Meaning (Bhaktambar Stotra, Hindi Bhasha)"
 hindiTitle: "श्री भक्तामर स्तोत्र (भाषा)"
-description: "Hindi verse translation of the Bhaktamar Stotra by Acharya Manatunga, forty-eight verses."
+description: "Hindi meaning of the Bhaktamar Stotra (Bhaktambar Stotra) by Acharya Manatunga, in verse. Forty-eight verses to Rishabhanatha."
 descriptionHi: "आचार्य मानतुंग के भक्तामर स्तोत्र का हिंदी भाषा-रूप, अड़तालीस छंद।"
 order: 3
 tags: [stotra, bhaktamar, jain]
