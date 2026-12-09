@@ -189,7 +189,7 @@ function footerGroup(title, links) {
   );
 }
 
-function layout({
+export function layout({
   lang = 'hi',
   origin,
   path,
@@ -256,6 +256,8 @@ function layout({
       ['/mantra-counter', loc(lang, 'Mantra counter', 'मंत्र काउंटर')],
       ['/ritual/release', loc(lang, 'Burn your worry', 'चिंता जलाएँ')],
       ['/moon', loc(lang, 'Moon phase', 'चंद्र चरण')],
+      ['/panchang', loc(lang, 'Panchang', 'पंचांग')],
+      ['/festivals', loc(lang, 'Festival calendar', 'त्योहार कैलेंडर')],
       ['/sleep', loc(lang, 'Bedtime wind-down', 'सोने से पहले')],
     ]) +
     footerGroup(loc(lang, 'About', 'परिचय'), [

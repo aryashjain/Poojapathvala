@@ -10,6 +10,7 @@ import { CARDS } from './tarot-data.js';
 import { handleAdmin } from './admin.js';
 import { handleFeedback } from './feedback-route.js';
 import { handleServices } from './services-route.js';
+import { panchangPage, panchangYearPage, festivalsPage, festivalsIndexPage, PANCHANG_YEARS } from './panchang-pages.js';
 import { html } from './http.js';
 import * as view from './templates.js';
 import { escapeHtml } from './markdown.js';
@@ -58,6 +59,9 @@ function sitemap(origin, topics) {
     { loc: origin + '/ritual/release' },
     { loc: origin + '/zen' },
     { loc: origin + '/moon' },
+    { loc: origin + '/panchang' },
+    { loc: origin + '/festivals' },
+    ...PANCHANG_YEARS.flatMap((y) => [{ loc: origin + '/panchang/' + y }, { loc: origin + '/festivals/' + y }]),
     ...MOON_LEAVES.map((m) => ({ loc: origin + '/moon/' + m.slug })),
     ...ANGEL_NUMBERS.map((a) => ({ loc: origin + '/angel-number/' + a.n })),
     { loc: origin + '/sleep' },
@@ -199,6 +203,23 @@ export default {
     }
     if (parts.length === 1 && parts[0] === 'moon') {
       return html(view.moonPage({ origin, now: Date.now(), birth: url.searchParams.get('birth') }), 200, 'public, max-age=600');
+    }
+    if (parts.length === 1 && parts[0] === 'panchang') {
+      const lang = langFromRequest(request);
+      return html(panchangPage({ lang, origin, now: Date.now(), date: url.searchParams.get('date'), citySlug: url.searchParams.get('city') }));
+    }
+    if (parts.length === 2 && parts[0] === 'panchang' && /^\d{4}$/.test(parts[1])) {
+      const year = Number(parts[1]);
+      if (!PANCHANG_YEARS.includes(year)) return html(view.notFoundPage({ lang: langFromRequest(request), origin }), 404, 'no-store');
+      return html(panchangYearPage({ lang: langFromRequest(request), origin, year, citySlug: url.searchParams.get('city') }));
+    }
+    if (parts.length === 1 && parts[0] === 'festivals') {
+      return html(festivalsIndexPage({ lang: langFromRequest(request), origin }));
+    }
+    if (parts.length === 2 && parts[0] === 'festivals' && /^\d{4}$/.test(parts[1])) {
+      const year = Number(parts[1]);
+      if (!PANCHANG_YEARS.includes(year)) return html(view.notFoundPage({ lang: langFromRequest(request), origin }), 404, 'no-store');
+      return html(festivalsPage({ lang: langFromRequest(request), origin, year, citySlug: url.searchParams.get('city') }));
     }
     if (parts.length === 1 && parts[0] === 'sleep') {
       return html(view.sleepPage({ origin }));
