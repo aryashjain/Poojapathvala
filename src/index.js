@@ -208,7 +208,7 @@ export default {
       return html(view.meditationPage({ origin }));
     }
     if (parts.length === 1 && parts[0] === 'pranayama') {
-      return html(view.pranayamaPage({ origin }));
+      return html(view.pranayamaPage({ origin, lang: langFromRequest(request) }));
     }
     if (parts.length === 1 && parts[0] === 'zen') {
       return html(view.zenPage({ origin }));

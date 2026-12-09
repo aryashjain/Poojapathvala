@@ -1984,79 +1984,146 @@ export function angelPage({ origin, angel }) {
 }
 
 // Pranayama pacer: a 1 : 4 : 2 breath ratio with a bowl cue for each phase, and a weekly progress view.
-export function pranayamaPage({ origin }) {
+const PR_COPY = {
+  en: {
+    eyebrow: 'Breathwork · प्राणायाम', title: 'Pranayama Pacer', lede: 'Find your rhythm. Breathe mindfully.',
+    experience: 'Breathing experience', ready: 'Ready to begin?', idleRound: 'Find a comfortable position and relax.',
+    start: 'Start breathing', pause: 'Pause', resume: 'Resume', exit: 'Exit', startAgain: 'Start again',
+    hint: 'Eyes can stay closed. Follow the circle, or the sound and vibration if they are on.',
+    phase: { in: 'Breathe in', hold: 'Hold gently', out: 'Breathe out' },
+    round: 'Round {n} of {t}', paused: 'Paused · breathe naturally', complete: 'Session complete', stopped: 'Session stopped',
+    roundsDone: '{d} of {t} rounds completed', sec: 's', estimate: 'About {m} minutes · {r} rounds',
+    setup: 'Choose your practice',
+    modes: [
+      { value: 'beginner', name: 'Beginner', desc: 'Natural, comfortable breathing: inhale 4 seconds, exhale 6 seconds. No holds. A good place to start.' },
+      { value: 'equal', name: 'Equal breathing', desc: 'The same length for inhale and exhale, at a pace you choose. No holds.' },
+      { value: 'practice', name: '1 : 4 : 2 practice', desc: 'Inhale, hold and exhale in a 1 : 4 : 2 pattern, with longer holds.' },
+    ],
+    paceNote: 'Pace: seconds for each breath', baseNote: 'Base count: seconds for the inhale',
+    warning: 'In this mode, each hold lasts four times the base count. Stop and breathe normally at any time. If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, check with a doctor first.',
+    rounds: 'Rounds',
+    sound: 'Sound and experience', bowls: 'Bowl sounds', vibe: 'Vibration (phones)', voice: 'Voice guidance',
+    soundNote: 'Each phase has its own bowl, so you can follow with your eyes closed. Sound and vibration are optional, and the circle always guides you.',
+    progress: 'Your practice', weekSessions: 'Sessions this week', weekMinutes: 'Minutes this week', streak: 'Day streak',
+    empty: 'No sessions yet. Your first session will appear here.',
+    patterns: { beginner: 'beginner', equal: 'equal, {p} s', practice: '1:4:2, base {b}' }, roundsShort: '{d}/{r} rounds', stoppedTag: '(stopped)',
+    learn: 'Learn about pranayama',
+    technique: 'Technique', techniqueText: 'Pranayama is the practice of breath regulation. The word combines prana (breath, or life force) with ayama (extension or control). The practice is about making the breath slow, even and easy to follow.',
+    instructions: 'Instructions',
+    steps: ['Sit upright but relaxed, with your shoulders soft and your jaw loose.', 'Breathe through the nose, as quietly as you can.', 'Follow the circle: it grows as you breathe in and shrinks as you breathe out.', 'Never strain. If a hold feels uncomfortable, breathe normally.'],
+    safety: 'Safety',
+    safetyText: ['Breathe comfortably. Stop and breathe normally if you feel dizzy, light-headed or unwell. Do not hold your breath beyond what feels calm.', 'If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, speak with a doctor before practising breath holds.'],
+    metaTitle: 'Pranayama Pacer: Guided Breathing Circle · Poojapathvala',
+    metaDesc: 'A guided breathing circle for pranayama: beginner, equal and 1:4:2 modes, with optional bowl sounds, vibration and voice guidance. Eyes-closed friendly.',
+    speechLang: 'en-IN',
+  },
+  hi: {
+    eyebrow: 'श्वास-अभ्यास · प्राणायाम', title: 'प्राणायाम पेसर', lede: 'अपनी लय खोजें। सजगता से श्वास लें।',
+    experience: 'श्वास का अभ्यास', ready: 'शुरू करने के लिए तैयार?', idleRound: 'आरामदायक स्थिति में बैठें और शिथिल हों।',
+    start: 'श्वास शुरू करें', pause: 'रोकें', resume: 'फिर शुरू करें', exit: 'बाहर निकलें', startAgain: 'फिर से शुरू करें',
+    hint: 'आँखें बंद रख सकते हैं। वृत्त का अनुसरण करें, या चालू होने पर ध्वनि और कंपन का।',
+    phase: { in: 'श्वास लें', hold: 'धीरे से रोकें', out: 'श्वास छोड़ें' },
+    round: 'चक्र {n} / {t}', paused: 'रुका हुआ · सहजता से श्वास लें', complete: 'अभ्यास पूरा हुआ', stopped: 'अभ्यास रोका गया',
+    roundsDone: '{t} में से {d} चक्र पूरे हुए', sec: 'सेक', estimate: 'लगभग {m} मिनट · {r} चक्र',
+    setup: 'अपना अभ्यास चुनें',
+    modes: [
+      { value: 'beginner', name: 'शुरुआती', desc: 'सहज, आरामदायक श्वास: 4 सेकंड श्वास लें, 6 सेकंड छोड़ें। कोई रोक नहीं। शुरुआत के लिए अच्छा।' },
+      { value: 'equal', name: 'समान श्वास', desc: 'श्वास लेने और छोड़ने का समान समय, आपकी चुनी गति से। कोई रोक नहीं।' },
+      { value: 'practice', name: '1 : 4 : 2 अभ्यास', desc: '1 : 4 : 2 क्रम में श्वास लें, रोकें और छोड़ें, लंबी रोक के साथ।' },
+    ],
+    paceNote: 'गति: प्रति श्वास सेकंड', baseNote: 'आधार गिनती: श्वास लेने के सेकंड',
+    warning: 'इस मोड में हर रोक आधार गिनती का चार गुना होती है। किसी भी समय रुककर सामान्य श्वास लें। हृदय, फेफड़े या रक्तचाप की समस्या हो, गर्भवती हों, या अनिश्चित हों, तो पहले डॉक्टर से पूछें।',
+    rounds: 'चक्र',
+    sound: 'ध्वनि और अनुभव', bowls: 'कटोरी की ध्वनि', vibe: 'कंपन (फ़ोन)', voice: 'आवाज़ से मार्गदर्शन',
+    soundNote: 'हर चरण की अपनी कटोरी-ध्वनि है, ताकि आप आँखें बंद करके भी साथ चल सकें। ध्वनि और कंपन वैकल्पिक हैं, और वृत्त हमेशा मार्गदर्शन करता है।',
+    progress: 'आपका अभ्यास', weekSessions: 'इस सप्ताह सत्र', weekMinutes: 'इस सप्ताह मिनट', streak: 'दिनों की लगातार शृंखला',
+    empty: 'अभी कोई सत्र नहीं। आपका पहला सत्र यहाँ दिखेगा।',
+    patterns: { beginner: 'शुरुआती', equal: 'समान, {p} सेक', practice: '1:4:2, आधार {b}' }, roundsShort: '{d}/{r} चक्र', stoppedTag: '(रोका गया)',
+    learn: 'प्राणायाम के बारे में जानें',
+    technique: 'तकनीक', techniqueText: 'प्राणायाम श्वास के नियमन का अभ्यास है। शब्द दो भागों से बना है: प्राण (श्वास, या जीवन-शक्ति) और आयाम (विस्तार या नियंत्रण)। इस अभ्यास में श्वास को धीमा, समान और सहज बनाना है।',
+    instructions: 'निर्देश',
+    steps: ['रीढ़ सीधी रखें पर शरीर ढीला रहे, कंधे कोमल और जबड़ा शिथिल हो।', 'नाक से श्वास लें, यथासंभव धीरे।', 'वृत्त का अनुसरण करें: श्वास लेते समय वह बढ़ता है और छोड़ते समय सिकुड़ता है।', 'ज़ोर न लगाएँ। रोक असहज लगे तो सामान्य श्वास लें।'],
+    safety: 'सुरक्षा',
+    safetyText: ['आराम से श्वास लें। चक्कर, हल्कापन या अस्वस्थता महसूस हो तो रुककर सामान्य श्वास लें। जितना सहज हो, उससे अधिक श्वास न रोकें।', 'हृदय, फेफड़े या रक्तचाप की समस्या हो, गर्भवती हों, या अनिश्चित हों, तो श्वास रोकने का अभ्यास शुरू करने से पहले डॉक्टर से बात करें।'],
+    metaTitle: 'प्राणायाम पेसर: निर्देशित श्वास-वृत्त · पूजापाठवाला',
+    metaDesc: 'प्राणायाम के लिए निर्देशित श्वास-वृत्त: शुरुआती, समान और 1:4:2 मोड, वैकल्पिक कटोरी-ध्वनि, कंपन और आवाज़ का मार्गदर्शन। आँखें बंद करके भी उपयोग करें।',
+    speechLang: 'hi-IN',
+  },
+};
+
+export function pranayamaPage({ origin, lang = 'en' }) {
+  const c = PR_COPY[lang] || PR_COPY.en;
+  const hi = lang === 'hi';
   const baseButtons = [3, 4, 5, 6, 7, 8].map((n) => '<button type="button" class="pr-btn" data-base="' + n + '" aria-pressed="false">' + n + '</button>').join('');
   const paceButtons = [3, 4, 5, 6, 7, 8].map((n) => '<button type="button" class="pr-btn" data-pace="' + n + '" aria-pressed="false">' + n + '</button>').join('');
+  const modes = c.modes
+    .map((m) => '<label class="pr-mode"><input type="radio" name="pr-mode" value="' + m.value + '"><strong>' + e(m.name) + '</strong><span>' + e(m.desc) + '</span></label>')
+    .join('');
+  // Labels the script needs: it reads them from this block so the page works in both languages.
+  const config = {
+    lang, speechLang: c.speechLang, phase: c.phase, round: c.round, paused: c.paused, pause: c.pause, resume: c.resume,
+    complete: c.complete, stopped: c.stopped, roundsDone: c.roundsDone, sec: c.sec, estimate: c.estimate, startAgain: c.startAgain,
+    patterns: c.patterns, roundsShort: c.roundsShort, stoppedTag: c.stoppedTag, empty: c.empty,
+  };
   const body =
     '<div class="pr-app">' +
-    '<header class="page-head pr-intro"><p class="eyebrow">Breathwork · प्राणायाम</p><h1>Pranayama Pacer</h1>' +
-    '<p class="lede">Find your rhythm. Breathe mindfully.</p></header>' +
+    '<header class="page-head pr-intro"><p class="eyebrow">' + e(c.eyebrow) + '</p><h1>' + e(c.title) + '</h1>' +
+    '<p class="lede">' + e(c.lede) + '</p></header>' +
 
     '<section class="pr-card pr-stage pr-experience" aria-labelledby="pr-experience-title">' +
-    '<h2 id="pr-experience-title" class="sr-only">Breathing experience</h2>' +
+    '<h2 id="pr-experience-title" class="sr-only">' + e(c.experience) + '</h2>' +
     '<div class="pr-circle-wrap"><div class="pr-circle" id="pr-circle" data-phase="rest" aria-hidden="true"><span class="pr-om">ॐ</span></div></div>' +
-    '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready to begin?</p>' +
+    '<p class="pr-phase" id="pr-phase" aria-live="polite">' + e(c.ready) + '</p>' +
     '<p class="pr-count" id="pr-count" aria-hidden="true">—</p>' +
-    '<p class="pr-round" id="pr-round">Find a comfortable position and relax.</p>' +
+    '<p class="pr-round" id="pr-round">' + e(c.idleRound) + '</p>' +
     '<div class="pr-track" aria-hidden="true"><div class="pr-bar" id="pr-bar"></div></div>' +
     '<div class="pr-controls">' +
-    '<button type="button" class="pr-btn pr-primary pr-big" id="pr-start">Start breathing</button>' +
-    '<button type="button" class="pr-btn" id="pr-pause" hidden>Pause</button>' +
-    '<button type="button" class="pr-btn" id="pr-stop" hidden>Exit</button></div>' +
-    '<p class="pr-note pr-hint">Eyes can stay closed. Follow the circle, or the sound and vibration if they are on.</p>' +
+    '<button type="button" class="pr-btn pr-primary pr-big" id="pr-start">' + e(c.start) + '</button>' +
+    '<button type="button" class="pr-btn" id="pr-pause" hidden>' + e(c.pause) + '</button>' +
+    '<button type="button" class="pr-btn" id="pr-stop" hidden>' + e(c.exit) + '</button></div>' +
+    '<p class="pr-note pr-hint">' + e(c.hint) + '</p>' +
     '</section>' +
 
-    '<section class="pr-card pr-setup" aria-labelledby="pr-setup-title"><h2 id="pr-setup-title">Choose your practice</h2>' +
-    '<div class="pr-modes" role="radiogroup" aria-label="Breathing mode">' +
-    '<label class="pr-mode"><input type="radio" name="pr-mode" value="beginner"><strong>Beginner</strong>' +
-    '<span>Natural, comfortable breathing: inhale 4 seconds, exhale 6 seconds. No holds. A good place to start.</span></label>' +
-    '<label class="pr-mode"><input type="radio" name="pr-mode" value="equal"><strong>Equal breathing</strong>' +
-    '<span>The same length for inhale and exhale, at a pace you choose. No holds.</span></label>' +
-    '<label class="pr-mode"><input type="radio" name="pr-mode" value="practice"><strong>1 : 4 : 2 practice</strong>' +
-    '<span>Inhale, hold and exhale in a 1 : 4 : 2 pattern, with longer holds.</span></label>' +
-    '</div>' +
-    '<div class="pr-config" data-pace-only hidden><p class="pr-note">Pace: seconds for each breath</p>' +
-    '<div class="pr-seg" role="group" aria-label="Pace">' + paceButtons + '</div></div>' +
-    '<div class="pr-config" data-practice-only hidden><p class="pr-note">Base count: seconds for the inhale</p>' +
-    '<div class="pr-seg" role="group" aria-label="Base count">' + baseButtons + '</div>' +
-    '<p class="pr-warning">In this mode, each hold lasts four times the base count. Stop and breathe normally at any time. If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, check with a doctor first.</p></div>' +
-    '<div class="pr-field"><label for="pr-rounds">Rounds</label><input id="pr-rounds" type="number" min="1" max="12" value="5" inputmode="numeric"></div>' +
+    '<section class="pr-card pr-setup" aria-labelledby="pr-setup-title"><h2 id="pr-setup-title">' + e(c.setup) + '</h2>' +
+    '<div class="pr-modes" role="radiogroup" aria-label="' + e(c.setup) + '">' + modes + '</div>' +
+    '<div class="pr-config" data-pace-only hidden><p class="pr-note">' + e(c.paceNote) + '</p>' +
+    '<div class="pr-seg" role="group" aria-label="' + e(c.paceNote) + '">' + paceButtons + '</div></div>' +
+    '<div class="pr-config" data-practice-only hidden><p class="pr-note">' + e(c.baseNote) + '</p>' +
+    '<div class="pr-seg" role="group" aria-label="' + e(c.baseNote) + '">' + baseButtons + '</div>' +
+    '<p class="pr-warning">' + e(c.warning) + '</p></div>' +
+    '<div class="pr-field"><label for="pr-rounds">' + e(c.rounds) + '</label><input id="pr-rounds" type="number" min="1" max="12" value="5" inputmode="numeric"></div>' +
     '<p class="pr-preview" id="pr-preview"></p><p class="pr-note" id="pr-estimate"></p>' +
     '</section>' +
 
-    '<section class="pr-card pr-setup" aria-labelledby="pr-sound-title"><h2 id="pr-sound-title">Sound and experience</h2>' +
+    '<section class="pr-card pr-setup" aria-labelledby="pr-sound-title"><h2 id="pr-sound-title">' + e(c.sound) + '</h2>' +
     '<div class="pr-toggles">' +
-    '<label><input type="checkbox" id="pr-bowls"> Bowl sounds</label>' +
-    '<label><input type="checkbox" id="pr-vibe"> Vibration (phones)</label>' +
-    '<label><input type="checkbox" id="pr-voice"> Voice guidance</label></div>' +
-    '<p class="pr-note">Each phase has its own bowl, so you can follow with your eyes closed. Sound and vibration are optional, and the circle always guides you.</p>' +
+    '<label><input type="checkbox" id="pr-bowls"> ' + e(c.bowls) + '</label>' +
+    '<label><input type="checkbox" id="pr-vibe"> ' + e(c.vibe) + '</label>' +
+    '<label><input type="checkbox" id="pr-voice"> ' + e(c.voice) + '</label></div>' +
+    '<p class="pr-note">' + e(c.soundNote) + '</p>' +
     '</section>' +
 
-    '<section class="pr-card pr-progress" aria-labelledby="pr-progress-title"><h2 id="pr-progress-title">Your practice</h2>' +
+    '<section class="pr-card pr-progress" aria-labelledby="pr-progress-title"><h2 id="pr-progress-title">' + e(c.progress) + '</h2>' +
     '<div class="pr-stats">' +
-    '<div class="pr-stat"><strong id="pr-week-sessions">0</strong><span>Sessions this week</span></div>' +
-    '<div class="pr-stat"><strong id="pr-week-minutes">0</strong><span>Minutes this week</span></div>' +
-    '<div class="pr-stat"><strong id="pr-streak">0</strong><span>Day streak</span></div></div>' +
-    '<ul class="pr-log" id="pr-log" aria-label="Recent sessions"></ul></section>' +
+    '<div class="pr-stat"><strong id="pr-week-sessions">0</strong><span>' + e(c.weekSessions) + '</span></div>' +
+    '<div class="pr-stat"><strong id="pr-week-minutes">0</strong><span>' + e(c.weekMinutes) + '</span></div>' +
+    '<div class="pr-stat"><strong id="pr-streak">0</strong><span>' + e(c.streak) + '</span></div></div>' +
+    '<ul class="pr-log" id="pr-log" aria-label="' + e(c.progress) + '"></ul></section>' +
 
-    '<section class="pr-card pr-learn" aria-labelledby="pr-learn-title"><h2 id="pr-learn-title">Learn about pranayama</h2>' +
-    '<details><summary>Technique</summary>' +
-    '<p>Pranayama is the practice of breath regulation. The word combines prana (breath, or life force) with ayama (extension or control). The practice is about making the breath slow, even and easy to follow.</p></details>' +
-    '<details><summary>Instructions</summary><ol>' +
-    '<li>Sit upright but relaxed, with your shoulders soft and your jaw loose.</li>' +
-    '<li>Breathe through the nose, as quietly as you can.</li>' +
-    '<li>Follow the circle: it grows as you breathe in and shrinks as you breathe out.</li>' +
-    '<li>Never strain. If a hold feels uncomfortable, breathe normally.</li></ol></details>' +
-    '<details open><summary>Safety</summary>' +
-    '<p>Breathe comfortably. Stop and breathe normally if you feel dizzy, light-headed or unwell. Do not hold your breath beyond what feels calm.</p>' +
-    '<p>If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, speak with a doctor before practising breath holds.</p></details>' +
+    '<section class="pr-card pr-learn" aria-labelledby="pr-learn-title"><h2 id="pr-learn-title">' + e(c.learn) + '</h2>' +
+    '<details><summary>' + e(c.technique) + '</summary><p>' + e(c.techniqueText) + '</p></details>' +
+    '<details><summary>' + e(c.instructions) + '</summary><ol>' +
+    c.steps.map((s) => '<li>' + e(s) + '</li>').join('') + '</ol></details>' +
+    '<details open><summary>' + e(c.safety) + '</summary>' +
+    c.safetyText.map((s) => '<p>' + e(s) + '</p>').join('') + '</details>' +
     '</section>' +
+    '<script type="application/json" id="pr-copy">' + safeJson(config) + '</script>' +
     '</div>';
   return layout({
-    lang: 'en', origin, path: '/pranayama',
-    title: 'Pranayama Pacer: Guided Breathing Circle · Poojapathvala',
-    description: 'A guided breathing circle for pranayama: beginner, equal and 1:4:2 modes, with optional bowl sounds, vibration and voice guidance. Eyes-closed friendly.',
-    body, showLangToggle: false,
+    lang, origin, path: '/pranayama',
+    title: c.metaTitle,
+    description: c.metaDesc,
+    body, showLangToggle: true,
     extraCss: ['/pranayama.css'], extraJs: ['/pranayama.js'],
   });
 }

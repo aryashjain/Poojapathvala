@@ -1,6 +1,7 @@
 // Pranayama pacer: a guided breathing circle with three modes (Beginner, Equal and 1:4:2).
 // The circle always guides the breath. Bowl sounds, vibration and voice are optional extras.
 // Once a session starts, the page shows only the circle, the phase and the countdown. Progress is kept on this device only.
+// All on-screen wording comes from the page's #pr-copy block, so the page works in English and Hindi.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var circle = $('pr-circle'), label = $('pr-phase'), count = $('pr-count'), round = $('pr-round');
@@ -12,7 +13,9 @@
   var bowlsBox = $('pr-bowls'), vibeBox = $('pr-vibe'), voiceBox = $('pr-voice');
   var practiceOnly = document.querySelectorAll('[data-practice-only]');
   var paceOnly = document.querySelectorAll('[data-pace-only]');
-  if (!circle || !startBtn) return;
+  var copyEl = $('pr-copy');
+  if (!circle || !startBtn || !copyEl) return;
+  var CFG = JSON.parse(copyEl.textContent);
 
   var KEY = 'pp-pranayama';
   var MODES = ['beginner', 'equal', 'practice'];
@@ -27,24 +30,25 @@
   var plan = [];
   var TARGET = { in: 'scale(1.5)', out: 'scale(1)' };
 
+  function fill(s, o) { return String(s).replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function ymd(d) { return d.toISOString().slice(0, 10); }
 
   // The breath plan for the chosen mode. Beginner and Equal have no holds.
   function buildPlan() {
     if (state.mode === 'beginner') return [
-      { name: 'Breathe in', secs: 4, cue: 'in', buzz: [60] },
-      { name: 'Breathe out', secs: 6, cue: 'out', buzz: [30, 30, 30] },
+      { name: CFG.phase.in, secs: 4, cue: 'in', buzz: [60] },
+      { name: CFG.phase.out, secs: 6, cue: 'out', buzz: [30, 30, 30] },
     ];
     if (state.mode === 'equal') return [
-      { name: 'Breathe in', secs: state.pace, cue: 'in', buzz: [60] },
-      { name: 'Breathe out', secs: state.pace, cue: 'out', buzz: [30, 30, 30] },
+      { name: CFG.phase.in, secs: state.pace, cue: 'in', buzz: [60] },
+      { name: CFG.phase.out, secs: state.pace, cue: 'out', buzz: [30, 30, 30] },
     ];
     var b = state.base;
     return [
-      { name: 'Breathe in', secs: b, cue: 'in', buzz: [60] },
-      { name: 'Hold gently', secs: 4 * b, cue: 'hold', buzz: [120, 60, 120] },
-      { name: 'Breathe out', secs: 2 * b, cue: 'out', buzz: [30, 30, 30] },
+      { name: CFG.phase.in, secs: b, cue: 'in', buzz: [60] },
+      { name: CFG.phase.hold, secs: 4 * b, cue: 'hold', buzz: [120, 60, 120] },
+      { name: CFG.phase.out, secs: 2 * b, cue: 'out', buzz: [30, 30, 30] },
     ];
   }
   function cycleSecs(p) { return p.reduce(function (s, x) { return s + x.secs; }, 0); }
@@ -78,16 +82,19 @@
   }
   function buzz(p) { if (state.vibe && navigator.vibrate) navigator.vibrate(p); }
 
-  // ---- optional voice guidance: a female English voice where the device has one ----
-  var FEMALE_VOICES = ['veena', 'samantha', 'karen', 'tessa', 'moira', 'serena', 'victoria', 'fiona', 'allison', 'ava', 'susan', 'zira', 'hazel', 'aria', 'jenny', 'libby', 'sonia', 'linda', 'google uk english female', 'google us english'];
+  // ---- optional voice guidance, in the page language. A female voice is preferred where the device has one. ----
+  var FEMALE_VOICES = ['veena', 'lekha', 'samantha', 'karen', 'tessa', 'moira', 'serena', 'victoria', 'fiona', 'allison', 'ava', 'susan', 'zira', 'hazel', 'aria', 'jenny', 'libby', 'sonia', 'linda', 'google uk english female', 'google us english'];
   function pickVoice(list) {
-    var english = list.filter(function (v) { return /^en/i.test(v.lang); });
-    for (var k = 0; k < FEMALE_VOICES.length; k++) {
-      for (var j = 0; j < english.length; j++) {
-        if (english[j].name.toLowerCase().indexOf(FEMALE_VOICES[k]) !== -1) return english[j];
+    var langPrefix = new RegExp('^' + CFG.lang, 'i');
+    var matching = list.filter(function (v) { return langPrefix.test(v.lang); });
+    if (CFG.lang === 'en') {
+      for (var k = 0; k < FEMALE_VOICES.length; k++) {
+        for (var j = 0; j < matching.length; j++) {
+          if (matching[j].name.toLowerCase().indexOf(FEMALE_VOICES[k]) !== -1) return matching[j];
+        }
       }
     }
-    return english[0] || null;
+    return matching[0] || null;
   }
   function speakPhase(text) {
     if (!state.voice || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
@@ -95,7 +102,7 @@
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       var v = pickVoice(window.speechSynthesis.getVoices() || []);
-      if (v) { u.voice = v; u.lang = v.lang; }
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = CFG.speechLang; }
       u.rate = 0.85; u.pitch = 1.1;
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -129,7 +136,7 @@
     left = p.secs * 1000;
     label.textContent = p.name;
     count.textContent = String(p.secs);
-    round.textContent = 'Round ' + roundNo + ' of ' + state.rounds;
+    round.textContent = fill(CFG.round, { n: roundNo, t: state.rounds });
     setCircle(p.cue, p.secs);
     bowl(p.cue);
     buzz(p.buzz);
@@ -179,7 +186,7 @@
     document.body.classList.add('pr-running');
     window.scrollTo(0, 0);
     startBtn.hidden = true; pauseBtn.hidden = false; stopBtn.hidden = false;
-    pauseBtn.textContent = 'Pause';
+    pauseBtn.textContent = CFG.pause;
     lockControls(true);
     wakeLock(true);
     enterPhase();
@@ -204,11 +211,11 @@
     circle.style.transition = 'transform 1.2s ease-in-out';
     circle.style.transform = 'scale(1)';
     circle.setAttribute('data-phase', 'rest');
-    label.textContent = done ? 'Session complete' : 'Session stopped';
+    label.textContent = done ? CFG.complete : CFG.stopped;
     count.textContent = '—';
-    round.textContent = completedRounds + ' of ' + state.rounds + ' rounds completed';
+    round.textContent = fill(CFG.roundsDone, { d: completedRounds, t: state.rounds });
     if (done) bar.style.width = '100%';
-    startBtn.hidden = false; startBtn.textContent = 'Start again';
+    startBtn.hidden = false; startBtn.textContent = CFG.startAgain;
     pauseBtn.hidden = true; stopBtn.hidden = true;
     lockControls(false);
     renderProgress();
@@ -216,8 +223,8 @@
   function togglePause() {
     if (!running) return;
     paused = !paused;
-    pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-    if (paused) { freezeCircle(); stopSpeech(); label.textContent = 'Paused · breathe naturally'; }
+    pauseBtn.textContent = paused ? CFG.resume : CFG.pause;
+    if (paused) { freezeCircle(); stopSpeech(); label.textContent = CFG.paused; }
     else { last = performance.now(); resumeCircle(plan[phaseIdx]); label.textContent = plan[phaseIdx].name; }
   }
 
@@ -230,9 +237,9 @@
     paceOnly.forEach(function (el) { el.hidden = state.mode !== 'equal'; });
     roundsInput.value = state.rounds;
     bowlsBox.checked = state.bowls; vibeBox.checked = state.vibe; voiceBox.checked = state.voice;
-    preview.textContent = buildPlan().map(function (p) { return p.name + ' ' + p.secs + ' s'; }).join(' · ');
+    preview.textContent = buildPlan().map(function (p) { return p.name + ' ' + p.secs + ' ' + CFG.sec; }).join(' · ');
     var mins = totalSecs() / 60;
-    estimate.textContent = 'About ' + (Math.round(mins * 10) / 10) + ' minutes · ' + state.rounds + ' rounds';
+    estimate.textContent = fill(CFG.estimate, { m: Math.round(mins * 10) / 10, r: state.rounds });
   }
   modeInputs.forEach(function (r) {
     r.addEventListener('change', function () { state.mode = r.value; save(); renderSetup(); });
@@ -267,8 +274,9 @@
     return n;
   }
   function describe(e) {
-    var pattern = e.mode === 'practice' ? '1:4:2, base ' + e.base : e.mode === 'equal' ? 'equal, ' + e.pace + ' s' : 'beginner';
-    return e.date + ' · ' + pattern + ' · ' + e.done + '/' + e.rounds + ' rounds' + (e.completed ? '' : ' (stopped)');
+    var pattern = e.mode === 'practice' ? fill(CFG.patterns.practice, { b: e.base })
+      : e.mode === 'equal' ? fill(CFG.patterns.equal, { p: e.pace }) : CFG.patterns.beginner;
+    return e.date + ' · ' + pattern + ' · ' + fill(CFG.roundsShort, { d: e.done, r: e.rounds }) + (e.completed ? '' : ' ' + CFG.stoppedTag);
   }
   function renderProgress() {
     var done = weekEntries().filter(function (e) { return e.completed; });
@@ -285,7 +293,7 @@
     });
     if (!state.log.length) {
       var empty = document.createElement('li');
-      empty.textContent = 'No sessions yet. Your first session will appear here.';
+      empty.textContent = CFG.empty;
       list.appendChild(empty);
     }
   }
