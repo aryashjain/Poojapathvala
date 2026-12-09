@@ -252,16 +252,6 @@ descriptionHi: "आचार्य मानतुंग रचित भक्�
 
 :::english
 
-The Bhaktamar Stotra, also spelled Bhaktambar Stotra, is one of the most loved hymns in the Jain tradition. It was composed by Acharya Manatunga and is addressed to Rishabhanatha, the first tirthankara. Its name comes from its opening verse, in which the gods bow down before the Lord.
-
-The hymn has forty-eight verses in the Digambara tradition and forty-four in the Shvetambara tradition. Scholars date Manatunga to roughly the sixth or seventh century CE, and accounts of his life differ.
-
-A traditional legend says that Manatunga was held in chains, and that each verse he recited broke one of them. Whether or not the story is taken literally, it is why the hymn is so often recited for protection and in difficult times.
-
-Devotees recite the Bhaktamar Stotra in daily worship and at pooja gatherings. Many read it slowly, one verse at a time, and some return to it every day.
-
-For a verse-by-verse meaning in Hindi, read the Hindi translation of the Bhaktamar Stotra on this site. The Sanskrit text follows.
-
 भक्तामर-प्रणत-मौलि-मणि-प्रभाणा-
 मुद्योतकं दलित-पाप-तमो-वितानम्।
 सम्यक्-प्रणम्य जिन-पाद-युगं युगादा-
@@ -501,3 +491,13 @@ For a verse-by-verse meaning in Hindi, read the Hindi translation of the Bhaktam
 भक्त्या मया रुचिर-वर्ण-विचित्र-पुष्पाम्।
 धत्ते जनो य इह कण्ठ-गता-मजस्रं,
 तं मानतुङ्ग-मवशा-समुपैति लक्ष्मी:॥48॥
+
+The Bhaktamar Stotra, also spelled Bhaktambar Stotra, is one of the most loved hymns in the Jain tradition. It was composed by Acharya Manatunga and is addressed to Rishabhanatha, the first tirthankara. Its name comes from its opening verse, in which the gods bow down before the Lord.
+
+The hymn has forty-eight verses in the Digambara tradition and forty-four in the Shvetambara tradition. Scholars date Manatunga to roughly the sixth or seventh century CE, and accounts of his life differ.
+
+A traditional legend says that Manatunga was held in chains, and that each verse he recited broke one of them. Whether or not the story is taken literally, it is why the hymn is so often recited for protection and in difficult times.
+
+Devotees recite the Bhaktamar Stotra in daily worship and at pooja gatherings. Many read it slowly, one verse at a time, and some return to it every day.
+
+For a verse-by-verse meaning in Hindi, read the Hindi translation of the Bhaktamar Stotra on this site. The Sanskrit text is above.

@@ -412,8 +412,7 @@ h2 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.3; }
 
 /* ---- reader controls ---- */
 .reader-bar {
-  position: sticky;
-  top: 4.4rem;
+  position: relative;
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
@@ -546,7 +545,6 @@ h2 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.3; }
   body { font-size: 17px; }
   .header-inner { flex-wrap: wrap; gap: .75rem; }
   .search { flex-basis: 100%; max-width: none; margin-left: 0; }
-  .reader-bar { top: 7.5rem; }
   .pager { grid-template-columns: 1fr; }
   .pager .next { grid-column: 1; text-align: left; }
 }
