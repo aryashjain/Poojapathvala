@@ -67,6 +67,7 @@ async function main() {
         order: Number(data.order) || 9999,
         date,
         author: data.author || '',
+        source: data.source || '',
         readingTime: data.readingTime || '',
         tags: Array.isArray(data.tags) ? data.tags : [],
         featured: data.featured === 'true' || data.featured === true,

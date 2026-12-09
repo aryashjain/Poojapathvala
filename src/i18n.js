@@ -22,7 +22,7 @@ export function loc(lang, en, hi) {
 const STRINGS = {
   hi: {
     brandName: 'पूजापाठवाला',
-    tagline: 'पवित्र ग्रंथ, आरती, पूजा, स्तोत्र और कविता — सरल, शांत और साझा करने योग्य।',
+    tagline: 'प्रार्थना, भक्ति और साधना के लिए आपका दैनिक साथी।',
     homeEyebrow: 'आरती, पूजा और पवित्र ग्रंथों का डिजिटल पुस्तकालय',
     homeLede: 'हिंदी और अंग्रेज़ी में पढ़ें, बिना साइन-अप के। नीचे सभी रचनाएँ खोजें।',
     homeDescription: 'आरती, पूजा विधि, चालीसा, स्तोत्र और मंत्र हिंदी और अंग्रेज़ी में पढ़ें और खोजें (aarti, pooja vidhi, chalisa, stotra, mantra)।',
@@ -95,7 +95,7 @@ const STRINGS = {
   },
   en: {
     brandName: 'Poojapathvala',
-    tagline: 'Sacred texts, aartis, pooja, stotras and poetry, clean and easy to share.',
+    tagline: 'Your everyday companion for prayer, devotion and spiritual practice.',
     homeEyebrow: 'A digital library of aartis, pooja and sacred texts',
     homeLede: 'Read in Hindi and English, with no sign-up. Search every text below.',
     homeDescription: 'Read and search Hindu aartis, pooja vidhi, chalisas, stotras and mantras in Hindi and English.',

@@ -5,6 +5,7 @@ description: "Aarti text in Hindi."
 descriptionHi: "आरती — पूरा पाठ।"
 order: 2
 tags: [aarti, pooja]
+featured: true
 ---
 ॐ जय लक्ष्मी माता, मैया जय लक्ष्मी माता।
 तुमको निशिदिन सेवत, हर विष्णु विधाता॥

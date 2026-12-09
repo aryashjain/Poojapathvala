@@ -5,6 +5,7 @@ description: "Aarti text in Hindi."
 descriptionHi: "आरती — पूरा पाठ।"
 order: 1
 tags: [aarti, pooja]
+featured: true
 ---
 जय गणेश जय गणेश जय गणेश देवा।
 माता जाकी पार्वती, पिता महादेवा॥

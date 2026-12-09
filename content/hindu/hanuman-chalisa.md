@@ -4,6 +4,7 @@ description: "Forty verses in praise of Hanuman, composed by Tulsidas."
 order: 1
 hindiTitle: "श्री हनुमान चालीसा"
 author: "Goswami Tulsidas"
+source: "Attributed to Goswami Tulsidas. The text has forty verses, called chaupais, and two dohas, the short couplets that open and close it."
 readingTime: "4 min"
 featured: true
 tags: [hanuman, chalisa, tulsidas]

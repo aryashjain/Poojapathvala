@@ -5,6 +5,7 @@ description: "Mantra text in Hindi and English."
 descriptionHi: "मंत्र — हिंदी पाठ।"
 order: 20
 tags: [mantra]
+featured: true
 ---
 ॐ त्र्यम्बकं यजामहे
 सुगन्धिं पुष्टिवर्धनम्।

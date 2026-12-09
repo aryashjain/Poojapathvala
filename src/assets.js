@@ -336,6 +336,13 @@ h2 { margin: 0 0 .35rem; font-size: 1.3rem; line-height: 1.3; }
 .page-head { margin-bottom: 2.25rem; }
 .page-head .lede { max-width: 36em; }
 
+.home-block { margin: 0 0 2.5rem; }
+.home-block > h2 { font-family: var(--serif); font-size: 1.35rem; margin: 0 0 1rem; color: var(--ink); }
+.home-tools { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.home-tool { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--ink); transition: transform .15s ease, border-color .15s ease; }
+.home-tool strong { font-family: var(--sans); font-size: 1rem; color: var(--accent); }
+.home-tool span { font-size: .92rem; line-height: 1.5; color: var(--muted); }
+.home-tool:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
 .topics { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .topic-card {
   position: relative;

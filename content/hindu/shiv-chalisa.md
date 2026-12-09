@@ -3,7 +3,7 @@ title: "Shiv Chalisa"
 order: 2
 hindiTitle: "श्री शिव चालीसा"
 readingTime: "3 min"
-featured: false
+featured: true
 tags: [shiv, chalisa]
 description: "Shiv Chalisa, forty verses in praise of Lord Shiva, with the opening and closing doha."
 descriptionHi: "भगवान शिव की चालीसा, चालीस छंद, आरंभ और अंत के दोहे सहित।"

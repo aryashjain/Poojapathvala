@@ -5,7 +5,7 @@ import { CARDS, SPREADS, SUIT_LABELS } from './tarot-data.js';
 import { TOPICS } from './tarot-topics.js';
 import { DEEP } from './tarot-deep.js';
 import { ASSET_VERSION } from './version.js';
-import { activeAffiliates, AFFILIATES } from './affiliates.js';
+import { activeAffiliates, affiliatesForDoc, AFFILIATES } from './affiliates.js';
 import { moonInfo } from './moon.js';
 import { GITA_VERSES, EMOTIONS, verseById } from './geeta.js';
 import { angelBySlug, moonLeafBySlug, MOON_LEAVES, ANGEL_NUMBERS } from './leaves.js';
@@ -69,10 +69,14 @@ function adBox() {
 
 // Shopping links for pooja and aarti texts. Shown only when affiliates are enabled.
 function affiliateBox(lang, doc) {
-  const tags = doc.tags || [];
-  const items = activeAffiliates();
+  const items = affiliatesForDoc(doc);
   if (!items.length) return '';
   return shopBox('Pooja samagri', items);
+}
+
+// Short source note for texts that have one in their frontmatter.
+function aboutText(doc) {
+  return '<aside class="panel about-text" aria-labelledby="about-text-title"><h2 id="about-text-title">About this text</h2><p>' + e(doc.source) + '</p></aside>';
 }
 
 function tarotShopBox() {
@@ -150,7 +154,7 @@ export const TOOLS = [
   { path: '/ritual/release', en: 'Burn your worry', hi: 'चिंता जलाएँ', desc: 'Write a worry, hold the flame, and watch it burn.' },
   { path: '/moon', en: 'Moon', hi: 'चंद्र', desc: 'Today\'s moon phase, the next full moon, and the moon on your birth date.' },
   { path: '/sleep', en: 'Sleep', hi: 'नींद', desc: 'A bedtime wind-down with breathing, a timer and night sounds.' },
-  { path: '/pranayama', en: 'Pranayama', hi: 'प्राणायाम', desc: 'A 1:4:2 breath timer with a bowl cue for each phase and a weekly progress view.' },
+  { path: '/pranayama', en: 'Pranayama', hi: 'प्राणायाम', desc: 'A guided breathing circle with beginner, equal and 1:4:2 modes, and bowl sounds you can follow with eyes closed.' },
   { path: '/meditation', en: 'Meditation', hi: 'ध्यान', desc: 'Free guided meditation in 2, 5 or 10 minutes, with an optional spoken voice guide, for peace and calm.' },
 ];
 
@@ -345,6 +349,25 @@ export function homePage({ lang, origin, topics }) {
       '</ol></section>'
     : '';
 
+  // Three homepage sections, each with its own heading. Labels show English and Hindi together.
+  const HOME_PRACTICE = [
+    ['/mantra-counter', 'Japa counter · मंत्र काउंटर', 'A 108-bead counter for your mantra chanting.'],
+    ['/pranayama', 'Pranayama · प्राणायाम', 'A guided breath timer with a bowl cue for each phase.'],
+    ['/meditation', 'Meditation · ध्यान', 'Guided meditation in 2, 5 or 10 minutes, with an optional voice guide.'],
+    ['/sleep', 'Sleep · नींद', 'A bedtime wind-down with breathing, a timer and night sounds.'],
+    ['/geeta-says', 'Geeta Says · गीता कहती है', 'A Bhagavad Gita verse for what is weighing on you.'],
+    ['/zen', 'Zen Space · ज़ेन स्पेस', 'Release a worry, draw in sand, and breathe with the light.'],
+  ];
+  const HOME_DISCOVER = [
+    ['/tarot', 'Tarot · टैरो', 'Draw cards for reflection, or a positive card for the day.'],
+    ['/moon', 'Moon · चंद्र', 'Today’s moon phase, the next full moon and the moon on your birth date.'],
+    ['/services', 'Online Verified Consultations · ऑनलाइन परामर्श', 'Book an online consultation for spiritual guidance.'],
+  ];
+  const homeTools = (items) =>
+    '<div class="home-tools">' +
+    items.map(([href, label, desc]) => '<a class="home-tool" href="' + e(href) + '"><strong>' + e(label) + '</strong><span>' + e(desc) + '</span></a>').join('') +
+    '</div>';
+
   const body =
     '<section class="hero">' +
     '<p class="eyebrow">' + e(t(lang, 'homeEyebrow')) + '</p>' +
@@ -352,13 +375,22 @@ export function homePage({ lang, origin, topics }) {
     '<p class="lede">' + e(t(lang, 'homeLede')) + '</p>' +
     '<img class="hero-art" src="/art/lotus.svg" width="96" height="48" alt="" aria-hidden="true">' +
     searchForm(lang, 'home') +
-    '<p><a class="tarot-cta" href="/tarot">🔮 Tarot reader · टैरो रीडर</a> <a class="tarot-cta" href="/mantra-counter">📿 Mantra counter · मंत्र काउंटर</a> <a class="tarot-cta" href="/ritual/release">🔥 Burn your worry · चिंता जलाएँ</a> <a class="tarot-cta" href="/zen">🪷 Zen space · ज़ेन स्पेस</a> <a class="tarot-cta" href="/services">🪔 Online Verified Consultations · ऑनलाइन परामर्श</a></p>' +
-    '<p class="kind-links">' + kindLinks(lang, topics) + '</p>' +
     '</section>' +
+    '<section class="home-block" aria-labelledby="home-read-title">' +
+    '<h2 id="home-read-title">Read & Explore · पढ़ें और खोजें</h2>' +
+    '<p class="kind-links">' + kindLinks(lang, topics) + '</p>' +
+    featuredList +
     '<section class="topics" aria-label="' + e(t(lang, 'collectionsAria')) + '">' +
     (cards || '<p>' + e(t(lang, 'noCollections')) + '</p>') +
+    '</section></section>' +
+    '<section class="home-block" aria-labelledby="home-practice-title">' +
+    '<h2 id="home-practice-title">Practice & Experience · अभ्यास और अनुभव</h2>' +
+    homeTools(HOME_PRACTICE) +
     '</section>' +
-    featuredList +
+    '<section class="home-block" aria-labelledby="home-discover-title">' +
+    '<h2 id="home-discover-title">Discover & Connect · खोजें और जुड़ें</h2>' +
+    homeTools(HOME_DISCOVER) +
+    '</section>' +
     adBox();
 
   return layout({
@@ -579,6 +611,7 @@ export function docPage({ lang, origin, topic, doc, prev, next, related = [] }) 
     readerBar(lang, url, main) +
     '<div class="prose">' + renderMarkdown(lang === 'en' && doc.bodyEn ? doc.bodyEn : doc.body) + '</div>' +
     '</article>' +
+    (doc.source ? aboutText(doc) : '') +
     affiliateBox(lang, doc) +
     (doc.tags && doc.tags.includes('aarti') ? geetaPill() : '') +
     pager +
@@ -1952,44 +1985,77 @@ export function angelPage({ origin, angel }) {
 
 // Pranayama pacer: a 1 : 4 : 2 breath ratio with a bowl cue for each phase, and a weekly progress view.
 export function pranayamaPage({ origin }) {
+  const baseButtons = [3, 4, 5, 6, 7, 8].map((n) => '<button type="button" class="pr-btn" data-base="' + n + '" aria-pressed="false">' + n + '</button>').join('');
+  const paceButtons = [3, 4, 5, 6, 7, 8].map((n) => '<button type="button" class="pr-btn" data-pace="' + n + '" aria-pressed="false">' + n + '</button>').join('');
   const body =
     '<div class="pr-app">' +
-    '<header class="page-head"><p class="eyebrow">Breathwork · प्राणायाम</p><h1>Pranayama pacer</h1>' +
-    '<p class="lede">A 1 : 4 : 2 breath ratio from one base count. Each phase has its own bowl sound, so you can close your eyes.</p></header>' +
-    '<section class="pr-card pr-safety" aria-labelledby="pr-safety-title"><h2 id="pr-safety-title">Before you begin</h2>' +
-    '<p>Breathe comfortably. Stop and breathe normally if you feel dizzy, light-headed or unwell. Do not hold your breath beyond what feels calm.</p>' +
-    '<p>If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, speak with a doctor before practising breath holds.</p></section>' +
-    '<section class="pr-card" aria-labelledby="pr-setup-title"><h2 id="pr-setup-title">Set your practice</h2>' +
-    '<p class="pr-note">Base count (seconds)</p>' +
-    '<div class="pr-seg" role="group" aria-label="Base count">' +
-    [3, 4, 5, 6, 7, 8].map((n) => '<button type="button" class="pr-btn" data-base="' + n + '" aria-pressed="false">' + n + '</button>').join('') +
-    '</div>' +
-    '<div class="pr-field"><label for="pr-rounds">Rounds</label><input id="pr-rounds" type="number" min="1" max="12" value="4" inputmode="numeric"></div>' +
-    '<p class="pr-preview" id="pr-preview"></p><p class="pr-note" id="pr-estimate"></p></section>' +
-    '<section class="pr-card pr-stage" aria-labelledby="pr-session-title"><h2 id="pr-session-title" class="sr-only">Session</h2>' +
+    '<header class="page-head pr-intro"><p class="eyebrow">Breathwork · प्राणायाम</p><h1>Pranayama Pacer</h1>' +
+    '<p class="lede">Find your rhythm. Breathe mindfully.</p></header>' +
+
+    '<section class="pr-card pr-stage pr-experience" aria-labelledby="pr-experience-title">' +
+    '<h2 id="pr-experience-title" class="sr-only">Breathing experience</h2>' +
     '<div class="pr-circle-wrap"><div class="pr-circle" id="pr-circle" data-phase="rest" aria-hidden="true"></div></div>' +
-    '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready when you are</p>' +
+    '<p class="pr-phase" id="pr-phase" aria-live="polite">Ready to begin?</p>' +
     '<p class="pr-count" id="pr-count" aria-hidden="true">—</p>' +
-    '<p class="pr-round" id="pr-round">Round 1</p>' +
+    '<p class="pr-round" id="pr-round">Find a comfortable position and relax.</p>' +
     '<div class="pr-track" aria-hidden="true"><div class="pr-bar" id="pr-bar"></div></div>' +
     '<div class="pr-controls">' +
-    '<button type="button" class="pr-btn pr-primary" id="pr-start">Start</button>' +
+    '<button type="button" class="pr-btn pr-primary pr-big" id="pr-start">Start breathing</button>' +
     '<button type="button" class="pr-btn" id="pr-pause" hidden>Pause</button>' +
-    '<button type="button" class="pr-btn" id="pr-stop" hidden>Stop</button></div>' +
-    '<p class="pr-note">Inhale: bright bowl · Hold: deep bowl · Exhale: warm bowl. Phones also give a short buzz for each phase.</p></section>' +
-    '<section class="pr-card" aria-labelledby="pr-progress-title"><h2 id="pr-progress-title">This week</h2>' +
-    '<div class="pr-stats"><div class="pr-stat"><strong id="pr-week-sessions">0</strong><span>Sessions completed</span></div>' +
-    '<div class="pr-stat"><strong id="pr-week-minutes">0</strong><span>Minutes practised</span></div></div>' +
-    '<p class="pr-note" id="pr-suggest-text"></p>' +
-    '<button type="button" class="pr-btn" id="pr-accept" hidden>Raise the base count</button>' +
+    '<button type="button" class="pr-btn" id="pr-stop" hidden>Exit</button></div>' +
+    '<p class="pr-note pr-hint">Eyes can stay closed. Follow the circle, or the sound and vibration if they are on.</p>' +
+    '</section>' +
+
+    '<section class="pr-card pr-setup" aria-labelledby="pr-setup-title"><h2 id="pr-setup-title">Choose your practice</h2>' +
+    '<div class="pr-modes" role="radiogroup" aria-label="Breathing mode">' +
+    '<label class="pr-mode"><input type="radio" name="pr-mode" value="beginner"><strong>Beginner</strong>' +
+    '<span>Natural, comfortable breathing: inhale 4 seconds, exhale 6 seconds. No holds. A good place to start.</span></label>' +
+    '<label class="pr-mode"><input type="radio" name="pr-mode" value="equal"><strong>Equal breathing</strong>' +
+    '<span>The same length for inhale and exhale, at a pace you choose. No holds.</span></label>' +
+    '<label class="pr-mode"><input type="radio" name="pr-mode" value="practice"><strong>1 : 4 : 2 practice</strong>' +
+    '<span>Inhale, hold and exhale in a 1 : 4 : 2 pattern, with longer holds.</span></label>' +
+    '</div>' +
+    '<div class="pr-config" data-pace-only hidden><p class="pr-note">Pace: seconds for each breath</p>' +
+    '<div class="pr-seg" role="group" aria-label="Pace">' + paceButtons + '</div></div>' +
+    '<div class="pr-config" data-practice-only hidden><p class="pr-note">Base count: seconds for the inhale</p>' +
+    '<div class="pr-seg" role="group" aria-label="Base count">' + baseButtons + '</div>' +
+    '<p class="pr-warning">In this mode, each hold lasts four times the base count. Stop and breathe normally at any time. If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, check with a doctor first.</p></div>' +
+    '<div class="pr-field"><label for="pr-rounds">Rounds</label><input id="pr-rounds" type="number" min="1" max="12" value="5" inputmode="numeric"></div>' +
+    '<p class="pr-preview" id="pr-preview"></p><p class="pr-note" id="pr-estimate"></p>' +
+    '</section>' +
+
+    '<section class="pr-card pr-setup" aria-labelledby="pr-sound-title"><h2 id="pr-sound-title">Sound and experience</h2>' +
+    '<div class="pr-toggles">' +
+    '<label><input type="checkbox" id="pr-bowls"> Bowl sounds</label>' +
+    '<label><input type="checkbox" id="pr-vibe"> Vibration (phones)</label>' +
+    '<label><input type="checkbox" id="pr-voice"> Voice guidance</label></div>' +
+    '<p class="pr-note">Each phase has its own bowl, so you can follow with your eyes closed. Sound and vibration are optional, and the circle always guides you.</p>' +
+    '</section>' +
+
+    '<section class="pr-card pr-progress" aria-labelledby="pr-progress-title"><h2 id="pr-progress-title">Your practice</h2>' +
+    '<div class="pr-stats">' +
+    '<div class="pr-stat"><strong id="pr-week-sessions">0</strong><span>Sessions this week</span></div>' +
+    '<div class="pr-stat"><strong id="pr-week-minutes">0</strong><span>Minutes this week</span></div>' +
+    '<div class="pr-stat"><strong id="pr-streak">0</strong><span>Day streak</span></div></div>' +
     '<ul class="pr-log" id="pr-log" aria-label="Recent sessions"></ul></section>' +
-    '<section class="pr-card" aria-labelledby="pr-how-title"><h2 id="pr-how-title">How the progression works</h2>' +
-    '<p class="pr-note">The base count can rise by one step only after at least three completed sessions in a week, and no more than once a week. The highest suggested base count is 8, which gives holds of 32 seconds. You always choose when to change it.</p></section>' +
+
+    '<section class="pr-card pr-learn" aria-labelledby="pr-learn-title"><h2 id="pr-learn-title">Learn about pranayama</h2>' +
+    '<details><summary>Technique</summary>' +
+    '<p>Pranayama is the practice of breath regulation. The word combines prana (breath, or life force) with ayama (extension or control). The practice is about making the breath slow, even and easy to follow.</p></details>' +
+    '<details><summary>Instructions</summary><ol>' +
+    '<li>Sit upright but relaxed, with your shoulders soft and your jaw loose.</li>' +
+    '<li>Breathe through the nose, as quietly as you can.</li>' +
+    '<li>Follow the circle: it grows as you breathe in and shrinks as you breathe out.</li>' +
+    '<li>Never strain. If a hold feels uncomfortable, breathe normally.</li></ol></details>' +
+    '<details open><summary>Safety</summary>' +
+    '<p>Breathe comfortably. Stop and breathe normally if you feel dizzy, light-headed or unwell. Do not hold your breath beyond what feels calm.</p>' +
+    '<p>If you have heart, lung or blood-pressure conditions, are pregnant, or are unsure, speak with a doctor before practising breath holds.</p></details>' +
+    '</section>' +
     '</div>';
   return layout({
     lang: 'en', origin, path: '/pranayama',
-    title: 'Pranayama Pacer: 1:4:2 Breath Timer with Bowl Cues · Poojapathvala',
-    description: 'A 1:4:2 breath timer for pranayama, with a distinct bowl sound for inhale, hold and exhale, and a weekly progress view. Eyes-closed friendly.',
+    title: 'Pranayama Pacer: Guided Breathing Circle · Poojapathvala',
+    description: 'A guided breathing circle for pranayama: beginner, equal and 1:4:2 modes, with optional bowl sounds, vibration and voice guidance. Eyes-closed friendly.',
     body, showLangToggle: false,
     extraCss: ['/pranayama.css'], extraJs: ['/pranayama.js'],
   });

@@ -1,34 +1,56 @@
-// Pranayama pacer: a 1 : 4 : 2 ratio (inhale : hold : exhale) from one base count, with a bowl cue for each phase.
-// Everything is synthesised in the browser. Progress is kept on this device only.
+// Pranayama pacer: a guided breathing circle with three modes (Beginner, Equal and 1:4:2).
+// The circle always guides the breath. Bowl sounds, vibration and voice are optional extras.
+// Once a session starts, the page shows only the circle, the phase and the countdown. Progress is kept on this device only.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var circle = $('pr-circle'), label = $('pr-phase'), count = $('pr-count'), round = $('pr-round');
   var bar = $('pr-bar'), startBtn = $('pr-start'), pauseBtn = $('pr-pause'), stopBtn = $('pr-stop');
+  var modeInputs = document.querySelectorAll('input[name="pr-mode"]');
   var baseButtons = document.querySelectorAll('[data-base]');
+  var paceButtons = document.querySelectorAll('[data-pace]');
   var roundsInput = $('pr-rounds'), preview = $('pr-preview'), estimate = $('pr-estimate');
+  var bowlsBox = $('pr-bowls'), vibeBox = $('pr-vibe'), voiceBox = $('pr-voice');
+  var practiceOnly = document.querySelectorAll('[data-practice-only]');
+  var paceOnly = document.querySelectorAll('[data-pace-only]');
   if (!circle || !startBtn) return;
 
   var KEY = 'pp-pranayama';
-  var MAX_BASE = 8;
-  var state = { base: 4, rounds: 4, log: [], lastBumpDate: null };
+  var MODES = ['beginner', 'equal', 'practice'];
+  var state = { mode: 'beginner', base: 4, pace: 5, rounds: 5, bowls: true, vibe: true, voice: false, log: [] };
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) state = Object.assign(state, saved); } catch (e) {}
+  if (MODES.indexOf(state.mode) === -1) state.mode = 'beginner';
+  // An older version raised the base count automatically. That is gone, so its saved field is dropped.
+  delete state.lastBumpDate;
 
   var running = false, paused = false, phaseIdx = 0, roundNo = 1, left = 0, last = 0, timer = null;
-  var completedRounds = 0, startedAt = null, totalMs = 0, elapsedMs = 0, wake = null;
-  var ac = null;
+  var completedRounds = 0, startedAt = null, totalMs = 0, elapsedMs = 0, wake = null, ac = null;
+  var plan = [];
+  var TARGET = { in: 'scale(1.5)', out: 'scale(1)' };
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  function phases() {
+  function ymd(d) { return d.toISOString().slice(0, 10); }
+
+  // The breath plan for the chosen mode. Beginner and Equal have no holds.
+  function buildPlan() {
+    if (state.mode === 'beginner') return [
+      { name: 'Breathe in', secs: 4, cue: 'in', buzz: [60] },
+      { name: 'Breathe out', secs: 6, cue: 'out', buzz: [30, 30, 30] },
+    ];
+    if (state.mode === 'equal') return [
+      { name: 'Breathe in', secs: state.pace, cue: 'in', buzz: [60] },
+      { name: 'Breathe out', secs: state.pace, cue: 'out', buzz: [30, 30, 30] },
+    ];
     var b = state.base;
     return [
-      { name: 'Inhale · Puraka', secs: b, cue: 'in', buzz: [60] },
-      { name: 'Hold · Kumbhaka', secs: 4 * b, cue: 'hold', buzz: [120, 60, 120] },
-      { name: 'Exhale · Rechaka', secs: 2 * b, cue: 'out', buzz: [30, 30, 30] },
+      { name: 'Breathe in', secs: b, cue: 'in', buzz: [60] },
+      { name: 'Hold gently', secs: 4 * b, cue: 'hold', buzz: [120, 60, 120] },
+      { name: 'Breathe out', secs: 2 * b, cue: 'out', buzz: [30, 30, 30] },
     ];
   }
-  function cycleSecs() { return state.base * 7; }
-  function totalSecs() { return cycleSecs() * state.rounds; }
+  function cycleSecs(p) { return p.reduce(function (s, x) { return s + x.secs; }, 0); }
+  function totalSecs() { return cycleSecs(buildPlan()) * state.rounds; }
 
+  // ---- sound and vibration (optional) ----
   function ensureAudio() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; } }
     if (ac.state === 'suspended') ac.resume();
@@ -42,7 +64,7 @@
     end: { freqs: [396, 792], dur: 4.5, gain: 0.16 },
   };
   function bowl(kind) {
-    if (!ensureAudio()) return;
+    if (!state.bowls || !ensureAudio()) return;
     var cfg = BOWLS[kind], now = ac.currentTime;
     cfg.freqs.forEach(function (f, i) {
       var o = ac.createOscillator(), g = ac.createGain();
@@ -54,45 +76,78 @@
       o.start(now); o.stop(now + cfg.dur + 0.1);
     });
   }
-  function buzz(p) { if (navigator.vibrate) navigator.vibrate(p); }
-  function fmt(ms) { return Math.max(0, Math.ceil(ms / 1000)); }
+  function buzz(p) { if (state.vibe && navigator.vibrate) navigator.vibrate(p); }
 
-  function setCircle(cue, secs) {
-    circle.style.transition = 'none';
-    if (cue === 'in') circle.style.transform = 'scale(1)';
-    if (cue === 'hold') circle.style.transform = 'scale(1.5)';
-    if (cue === 'out') circle.style.transform = 'scale(1.5)';
-    void circle.offsetWidth;
-    if (cue === 'in') { circle.style.transition = 'transform ' + secs + 's ease-in-out'; circle.style.transform = 'scale(1.5)'; }
-    if (cue === 'out') { circle.style.transition = 'transform ' + secs + 's ease-in-out'; circle.style.transform = 'scale(1)'; }
-    circle.setAttribute('data-phase', cue);
+  // ---- optional voice guidance: a female English voice where the device has one ----
+  var FEMALE_VOICES = ['veena', 'samantha', 'karen', 'tessa', 'moira', 'serena', 'victoria', 'fiona', 'allison', 'ava', 'susan', 'zira', 'hazel', 'aria', 'jenny', 'libby', 'sonia', 'linda', 'google uk english female', 'google us english'];
+  function pickVoice(list) {
+    var english = list.filter(function (v) { return /^en/i.test(v.lang); });
+    for (var k = 0; k < FEMALE_VOICES.length; k++) {
+      for (var j = 0; j < english.length; j++) {
+        if (english[j].name.toLowerCase().indexOf(FEMALE_VOICES[k]) !== -1) return english[j];
+      }
+    }
+    return english[0] || null;
   }
+  function speakPhase(text) {
+    if (!state.voice || !('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      var v = pickVoice(window.speechSynthesis.getVoices() || []);
+      if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = 0.85; u.pitch = 1.1;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeech() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {} }
+
+  // ---- the circle: it expands on the breath in, holds, and contracts on the breath out ----
+  function setCircle(cue, secs) {
+    circle.setAttribute('data-phase', cue);
+    circle.style.transition = 'none';
+    if (cue === 'hold') return;  // stays where the breath in left it
+    void circle.offsetWidth;     // start the next move from the current size
+    circle.style.transition = 'transform ' + secs + 's ease-in-out';
+    circle.style.transform = TARGET[cue];
+  }
+  function freezeCircle() {
+    var cur = getComputedStyle(circle).transform;
+    circle.style.transition = 'none';
+    if (cur && cur !== 'none') circle.style.transform = cur;
+  }
+  function resumeCircle(p) {
+    if (p.cue === 'hold') return;
+    circle.style.transition = 'transform ' + Math.max(0.1, left / 1000) + 's ease-in-out';
+    circle.style.transform = TARGET[p.cue];
+  }
+
+  function fmt(ms) { return Math.max(0, Math.ceil(ms / 1000)); }
+  function setBar() { bar.style.width = (totalMs ? Math.min(100, (elapsedMs / totalMs) * 100) : 0).toFixed(1) + '%'; }
   function enterPhase() {
-    var p = phases()[phaseIdx];
+    var p = plan[phaseIdx];
     left = p.secs * 1000;
     label.textContent = p.name;
+    count.textContent = String(p.secs);
     round.textContent = 'Round ' + roundNo + ' of ' + state.rounds;
     setCircle(p.cue, p.secs);
     bowl(p.cue);
     buzz(p.buzz);
-  }
-  function setBar() {
-    var pct = totalMs ? Math.min(100, (elapsedMs / totalMs) * 100) : 0;
-    bar.style.width = pct.toFixed(1) + '%';
+    speakPhase(p.name);
   }
   function tick(now) {
     if (!running) return;
     var dt = now - last; last = now;
     if (!paused) {
       left -= dt; elapsedMs += dt;
-      count.textContent = fmt(left);
+      count.textContent = String(fmt(left));
       setBar();
       if (left <= 0) advance();
     }
   }
   function advance() {
     phaseIdx++;
-    if (phaseIdx >= 3) {
+    if (phaseIdx >= plan.length) {
       phaseIdx = 0;
       completedRounds++;
       if (roundNo >= state.rounds) { finish(true); return; }
@@ -106,13 +161,23 @@
       if (!on && wake) { wake.release(); wake = null; }
     } catch (e) {}
   }
+  function lockControls(lock) {
+    modeInputs.forEach(function (r) { r.disabled = lock; });
+    baseButtons.forEach(function (b) { b.disabled = lock; });
+    paceButtons.forEach(function (b) { b.disabled = lock; });
+    roundsInput.disabled = lock;
+  }
+
   function start() {
     if (running) return;
     ensureAudio();
+    plan = buildPlan();
     running = true; paused = false;
     phaseIdx = 0; roundNo = 1; completedRounds = 0; elapsedMs = 0;
     totalMs = totalSecs() * 1000;
-    startedAt = new Date().toISOString().slice(0, 10);
+    startedAt = ymd(new Date());
+    document.body.classList.add('pr-running');
+    window.scrollTo(0, 0);
     startBtn.hidden = true; pauseBtn.hidden = false; stopBtn.hidden = false;
     pauseBtn.textContent = 'Pause';
     lockControls(true);
@@ -126,9 +191,14 @@
     running = false;
     clearInterval(timer);
     wakeLock(false);
+    stopSpeech();
+    document.body.classList.remove('pr-running');
     if (done) bowl('end');
     buzz(done ? [200, 100, 200] : [40]);
-    state.log.push({ date: startedAt, base: state.base, rounds: state.rounds, done: completedRounds, completed: !!done, minutes: Math.round(elapsedMs / 60000 * 10) / 10 });
+    state.log.push({
+      date: startedAt, mode: state.mode, base: state.base, pace: state.pace,
+      rounds: state.rounds, done: completedRounds, completed: !!done, minutes: Math.round(elapsedMs / 60000 * 10) / 10,
+    });
     if (state.log.length > 200) state.log = state.log.slice(-200);
     save();
     circle.style.transition = 'transform 1.2s ease-in-out';
@@ -136,8 +206,8 @@
     circle.setAttribute('data-phase', 'rest');
     label.textContent = done ? 'Session complete' : 'Session stopped';
     count.textContent = '—';
-    round.textContent = completedRounds + ' of ' + state.rounds + ' rounds';
-    bar.style.width = done ? '100%' : bar.style.width;
+    round.textContent = completedRounds + ' of ' + state.rounds + ' rounds completed';
+    if (done) bar.style.width = '100%';
     startBtn.hidden = false; startBtn.textContent = 'Start again';
     pauseBtn.hidden = true; stopBtn.hidden = true;
     lockControls(false);
@@ -147,80 +217,78 @@
     if (!running) return;
     paused = !paused;
     pauseBtn.textContent = paused ? 'Resume' : 'Pause';
-    if (paused) circle.style.transition = 'none';
-    else { last = performance.now(); }
-    label.textContent = paused ? 'Paused — breathe naturally' : phases()[phaseIdx].name;
-  }
-  function lockControls(lock) {
-    baseButtons.forEach(function (b) { b.disabled = lock; });
-    roundsInput.disabled = lock;
+    if (paused) { freezeCircle(); stopSpeech(); label.textContent = 'Paused · breathe naturally'; }
+    else { last = performance.now(); resumeCircle(plan[phaseIdx]); label.textContent = plan[phaseIdx].name; }
   }
 
   // ---- setup ----
   function renderSetup() {
-    baseButtons.forEach(function (b) {
-      b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-base'), 10) === state.base ? 'true' : 'false');
-    });
+    modeInputs.forEach(function (r) { r.checked = r.value === state.mode; });
+    baseButtons.forEach(function (b) { b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-base'), 10) === state.base ? 'true' : 'false'); });
+    paceButtons.forEach(function (b) { b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-pace'), 10) === state.pace ? 'true' : 'false'); });
+    practiceOnly.forEach(function (el) { el.hidden = state.mode !== 'practice'; });
+    paceOnly.forEach(function (el) { el.hidden = state.mode !== 'equal'; });
     roundsInput.value = state.rounds;
-    var b = state.base;
-    preview.textContent = 'Inhale ' + b + ' s · hold ' + (4 * b) + ' s · exhale ' + (2 * b) + ' s';
+    bowlsBox.checked = state.bowls; vibeBox.checked = state.vibe; voiceBox.checked = state.voice;
+    preview.textContent = buildPlan().map(function (p) { return p.name + ' ' + p.secs + ' s'; }).join(' · ');
     var mins = totalSecs() / 60;
-    estimate.textContent = 'About ' + (Math.round(mins * 10) / 10) + ' minutes for ' + state.rounds + ' rounds';
+    estimate.textContent = 'About ' + (Math.round(mins * 10) / 10) + ' minutes · ' + state.rounds + ' rounds';
   }
+  modeInputs.forEach(function (r) {
+    r.addEventListener('change', function () { state.mode = r.value; save(); renderSetup(); });
+  });
   baseButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.base = parseInt(btn.getAttribute('data-base'), 10);
-      save(); renderSetup();
-    });
+    btn.addEventListener('click', function () { state.base = parseInt(btn.getAttribute('data-base'), 10); save(); renderSetup(); });
+  });
+  paceButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () { state.pace = parseInt(btn.getAttribute('data-pace'), 10); save(); renderSetup(); });
   });
   roundsInput.addEventListener('input', function () {
     var n = parseInt(roundsInput.value, 10);
     if (n >= 1 && n <= 12) { state.rounds = n; save(); renderSetup(); }
   });
+  bowlsBox.addEventListener('change', function () { state.bowls = bowlsBox.checked; save(); });
+  vibeBox.addEventListener('change', function () { state.vibe = vibeBox.checked; save(); });
+  voiceBox.addEventListener('change', function () { state.voice = voiceBox.checked; save(); if (!state.voice) stopSpeech(); });
 
-  // ---- progress ----
+  // ---- progress: counts only, no automatic changes to the practice ----
   function weekEntries() {
     var weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
-    var from = weekAgo.toISOString().slice(0, 10);
+    var from = ymd(weekAgo);
     return state.log.filter(function (e) { return e.date >= from; });
   }
-  function suggestion() {
-    var week = weekEntries().filter(function (e) { return e.completed; });
-    var today = new Date().toISOString().slice(0, 10);
-    var bumpedThisWeek = state.lastBumpDate && (new Date(today) - new Date(state.lastBumpDate)) / 86400000 < 7;
-    if (state.base >= MAX_BASE) return { base: state.base, text: 'You are at the top of the suggested range. Keep practising at this count.' };
-    if (week.length < 3) return { base: state.base, text: 'Complete at least 3 sessions this week before the base count can rise.' };
-    if (bumpedThisWeek) return { base: state.base, text: 'The base count rose recently. Keep it steady for a week.' };
-    return { base: state.base + 1, text: 'You have completed ' + week.length + ' sessions this week. You can raise the base count by one.' };
+  function streakDays() {
+    var days = {};
+    state.log.forEach(function (e) { if (e.completed) days[e.date] = true; });
+    var d = new Date();
+    if (!days[ymd(d)]) d.setDate(d.getDate() - 1);  // today counts once it is practised; yesterday keeps the streak alive until then
+    var n = 0;
+    while (days[ymd(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function describe(e) {
+    var pattern = e.mode === 'practice' ? '1:4:2, base ' + e.base : e.mode === 'equal' ? 'equal, ' + e.pace + ' s' : 'beginner';
+    return e.date + ' · ' + pattern + ' · ' + e.done + '/' + e.rounds + ' rounds' + (e.completed ? '' : ' (stopped)');
   }
   function renderProgress() {
-    var week = weekEntries();
-    var done = week.filter(function (e) { return e.completed; });
+    var done = weekEntries().filter(function (e) { return e.completed; });
     var mins = done.reduce(function (s, e) { return s + e.minutes; }, 0);
     $('pr-week-sessions').textContent = String(done.length);
     $('pr-week-minutes').textContent = String(Math.round(mins));
-    var sug = suggestion();
-    $('pr-suggest-text').textContent = sug.text;
-    var accept = $('pr-accept');
-    accept.hidden = sug.base === state.base;
-    accept.setAttribute('data-next', sug.base);
+    $('pr-streak').textContent = String(streakDays());
     var list = $('pr-log');
     list.textContent = '';
     state.log.slice(-7).reverse().forEach(function (e) {
       var li = document.createElement('li');
-      li.textContent = e.date + ' · base ' + e.base + ' · ' + e.done + '/' + e.rounds + ' rounds' + (e.completed ? '' : ' (stopped)');
+      li.textContent = describe(e);
       list.appendChild(li);
     });
-    if (!state.log.length) { var empty = document.createElement('li'); empty.textContent = 'No sessions yet. Your first session will appear here.'; list.appendChild(empty); }
-  }
-  $('pr-accept').addEventListener('click', function () {
-    var next = parseInt($('pr-accept').getAttribute('data-next'), 10);
-    if (next > state.base && next <= MAX_BASE) {
-      state.base = next;
-      state.lastBumpDate = new Date().toISOString().slice(0, 10);
-      save(); renderSetup(); renderProgress();
+    if (!state.log.length) {
+      var empty = document.createElement('li');
+      empty.textContent = 'No sessions yet. Your first session will appear here.';
+      list.appendChild(empty);
     }
-  });
+  }
 
   startBtn.addEventListener('click', start);
   pauseBtn.addEventListener('click', togglePause);
