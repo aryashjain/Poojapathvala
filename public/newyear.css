@@ -1,11 +1,10 @@
 /* New Year 2027 Prediction: midnight and gold, with a slow starfield. Scoped to .ny-page. */
 :root { --ny-gold: #f6d88a; --ny-gold-hi: #fff1c2; --ny-gold-deep: #b98a2e; --ny-ink: #f7efd9; --ny-muted: #d9cfb0; --ny-night: #0b0a1f; --ny-plum: #22133a; }
 
-body.ny-page { background: radial-gradient(ellipse at 50% -10%, #3a2a5c 0%, var(--ny-plum) 35%, var(--ny-night) 80%) fixed; color: var(--ny-ink); font-family: Georgia, 'Iowan Old Style', serif; min-height: 100vh; }
-.ny-page .site-header, .ny-page .site-footer { background: rgba(11, 10, 31, .86); color: var(--ny-ink); border-color: rgba(246, 216, 138, .25); }
-.ny-page .site-header a, .ny-page .site-footer a { color: var(--ny-gold); }
+/* The site's header, nav, menu, search and footer read the theme variables, so setting them here keeps every part of the page on a dark, high-contrast palette. */
+body.ny-page { --bg: #0b0a1f; --surface: #15122e; --ink: #f7efd9; --muted: #d9cfb0; --line: rgba(246, 216, 138, .28); --accent: #f6d88a; --accent-soft: rgba(246, 216, 138, .16); background: radial-gradient(ellipse at 50% -10%, #3a2a5c 0%, var(--ny-plum) 35%, var(--ny-night) 80%) fixed; color: var(--ny-ink); font-family: Georgia, 'Iowan Old Style', serif; min-height: 100vh; }
 .ny-page main { position: relative; z-index: 1; }
-.ny-page a { color: var(--ny-gold); }
+.ny-page main a { color: var(--ny-gold); }
 .ny-page :focus-visible { outline: 3px solid var(--ny-gold-hi); outline-offset: 3px; }
 
 /* Starfield: two layers of tiny gold dots that twinkle. */
@@ -46,8 +45,18 @@ body.ny-page { background: radial-gradient(ellipse at 50% -10%, #3a2a5c 0%, var(
 /* Result */
 .ny-seal { text-align: center; position: relative; overflow: hidden; }
 .ny-seal::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(circle, rgba(246, 216, 138, .18), transparent 60%); pointer-events: none; }
-.ny-glyph { font-size: 3.4rem; line-height: 1; margin: .2rem 0; color: var(--ny-gold-hi); text-shadow: 0 0 22px rgba(246, 216, 138, .7); animation: ny-float 5s ease-in-out infinite; }
+.ny-seal-icon { width: 76px; height: 76px; margin: .2rem auto .4rem; border-radius: 50%; display: grid; place-items: center; color: var(--ny-gold-hi); border: 1px solid rgba(246, 216, 138, .5); background: radial-gradient(circle, rgba(246, 216, 138, .22), rgba(246, 216, 138, .02) 70%); box-shadow: 0 0 30px rgba(246, 216, 138, .3); animation: ny-float 5s ease-in-out infinite; }
+.ny-seal-icon .ny-icon { width: 40px; height: 40px; }
+.ny-eyebrow-small { margin: 0; font-size: .75rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ny-gold); }
 @keyframes ny-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.ny-icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.2em; color: var(--ny-gold-hi); }
+.ny-topic h3 { display: flex; align-items: center; gap: .5rem; }
+.ny-theme { color: var(--ny-ink); font-size: 1.02rem; }
+.ny-advice { margin-top: .9rem; padding: .6rem .75rem; border-left: 3px solid var(--ny-gold); background: rgba(246, 216, 138, .07); border-radius: 0 10px 10px 0; color: var(--ny-ink); }
+.ny-advice strong { color: var(--ny-gold-hi); }
+.ny-life-path { color: var(--ny-ink); max-width: 40rem; margin: 1rem auto 0; font-size: .98rem; }
+.ny-life-path strong { color: var(--ny-gold-hi); }
+.ny-section-title { text-align: center; font-size: 1.25rem; margin: 1.6rem 0 .2rem; color: var(--ny-gold-hi); }
 .ny-opener { font-size: 1.12rem; color: var(--ny-ink); max-width: 36rem; margin: .5rem auto 0; }
 .ny-note { color: var(--ny-muted); font-size: .92rem; }
 .ny-stats { list-style: none; padding: 0; margin: 1rem 0 .6rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
@@ -66,5 +75,5 @@ body.ny-page { background: radial-gradient(ellipse at 50% -10%, #3a2a5c 0%, var(
 .ny-links { text-align: center; margin: 1.5rem 0; color: var(--ny-muted); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ny-stars, .ny-glyph { animation: none; }
+  .ny-stars, .ny-seal-icon { animation: none; }
 }
