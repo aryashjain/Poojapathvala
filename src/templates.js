@@ -260,6 +260,7 @@ export function layout({
       ['/panchang', loc(lang, 'Panchang', 'पंचांग')],
       ['/festivals', loc(lang, 'Festival calendar', 'त्योहार कैलेंडर')],
       ['/sleep', loc(lang, 'Bedtime wind-down', 'सोने से पहले')],
+      ['/new-year-2027', loc(lang, 'New Year 2027', 'नव वर्ष 2027')],
     ]) +
     footerGroup(loc(lang, 'About', 'परिचय'), [
       ['/about', loc(lang, 'About us', 'हमारे बारे में')],
