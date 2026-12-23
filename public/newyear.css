@@ -1,0 +1,70 @@
+/* New Year 2027 Prediction: midnight and gold, with a slow starfield. Scoped to .ny-page. */
+:root { --ny-gold: #f6d88a; --ny-gold-hi: #fff1c2; --ny-gold-deep: #b98a2e; --ny-ink: #f7efd9; --ny-muted: #d9cfb0; --ny-night: #0b0a1f; --ny-plum: #22133a; }
+
+body.ny-page { background: radial-gradient(ellipse at 50% -10%, #3a2a5c 0%, var(--ny-plum) 35%, var(--ny-night) 80%) fixed; color: var(--ny-ink); font-family: Georgia, 'Iowan Old Style', serif; min-height: 100vh; }
+.ny-page .site-header, .ny-page .site-footer { background: rgba(11, 10, 31, .86); color: var(--ny-ink); border-color: rgba(246, 216, 138, .25); }
+.ny-page .site-header a, .ny-page .site-footer a { color: var(--ny-gold); }
+.ny-page main { position: relative; z-index: 1; }
+.ny-page a { color: var(--ny-gold); }
+.ny-page :focus-visible { outline: 3px solid var(--ny-gold-hi); outline-offset: 3px; }
+
+/* Starfield: two layers of tiny gold dots that twinkle. */
+.ny-stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff1c2 50%, transparent 52%),
+    radial-gradient(1px 1px at 78% 12%, #f6d88a 50%, transparent 52%),
+    radial-gradient(2px 2px at 40% 64%, #fff1c2 50%, transparent 54%),
+    radial-gradient(1px 1px at 88% 58%, #f6d88a 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 22% 86%, #fff1c2 50%, transparent 52%),
+    radial-gradient(1px 1px at 63% 90%, #f6d88a 50%, transparent 52%),
+    radial-gradient(1px 1px at 5% 48%, #f6d88a 50%, transparent 52%);
+  background-size: 360px 360px; animation: ny-twinkle 6s ease-in-out infinite alternate; opacity: .8; }
+@keyframes ny-twinkle { from { opacity: .45; } to { opacity: .95; } }
+
+/* Headline: gold gradient with a soft glow. */
+.ny-head { text-align: center; padding-top: 1.4rem; }
+.ny-page .eyebrow { color: var(--ny-gold); letter-spacing: .22em; text-transform: uppercase; font-size: .8rem; }
+.ny-page h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; margin: .3rem 0 .6rem; color: transparent; background: linear-gradient(120deg, var(--ny-gold-deep), var(--ny-gold-hi) 40%, var(--ny-gold) 60%, var(--ny-gold-deep)); -webkit-background-clip: text; background-clip: text; text-shadow: 0 0 28px rgba(246, 216, 138, .25); }
+.ny-page .lede { color: var(--ny-muted); max-width: 40rem; margin: 0 auto; }
+
+/* Cards: dark glass with a gold edge. */
+.ny-card { background: linear-gradient(160deg, rgba(40, 28, 68, .9), rgba(14, 12, 34, .92)); border: 1px solid rgba(246, 216, 138, .35); border-radius: 18px; padding: 1.2rem 1.3rem; margin: 1.1rem 0; box-shadow: 0 0 0 1px rgba(0,0,0,.2) inset, 0 12px 36px rgba(0,0,0,.35), 0 0 30px rgba(246, 216, 138, .08); }
+.ny-card h2, .ny-card h3 { color: var(--ny-gold); margin: 0 0 .6rem; font-weight: 600; }
+.ny-card h2 { font-size: 1.1rem; letter-spacing: .04em; }
+.ny-card p { margin: .5rem 0; }
+
+/* Form */
+.ny-form { display: grid; gap: .9rem; }
+@media (min-width: 640px) { .ny-form { grid-template-columns: 1fr 1fr auto; align-items: end; } }
+.ny-field { display: grid; gap: .35rem; }
+.ny-field span { font-size: .85rem; color: var(--ny-muted); letter-spacing: .04em; }
+.ny-field input, .ny-field select { font: inherit; font-size: 1rem; min-height: 2.8rem; padding: .5rem .7rem; border-radius: 12px; border: 1px solid rgba(246, 216, 138, .45); background: rgba(5, 4, 16, .7); color: var(--ny-ink); color-scheme: dark; }
+.ny-field input:focus, .ny-field select:focus { border-color: var(--ny-gold-hi); box-shadow: 0 0 0 3px rgba(246, 216, 138, .2); outline: none; }
+.ny-btn { font: inherit; font-weight: 700; font-size: 1rem; min-height: 2.8rem; padding: .55rem 1.3rem; border-radius: 999px; border: 0; cursor: pointer; color: #2a1a00; background: linear-gradient(120deg, var(--ny-gold-deep), var(--ny-gold-hi) 45%, var(--ny-gold)); box-shadow: 0 6px 22px rgba(246, 216, 138, .35); }
+.ny-btn:hover { filter: brightness(1.06); }
+
+/* Result */
+.ny-seal { text-align: center; position: relative; overflow: hidden; }
+.ny-seal::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(circle, rgba(246, 216, 138, .18), transparent 60%); pointer-events: none; }
+.ny-glyph { font-size: 3.4rem; line-height: 1; margin: .2rem 0; color: var(--ny-gold-hi); text-shadow: 0 0 22px rgba(246, 216, 138, .7); animation: ny-float 5s ease-in-out infinite; }
+@keyframes ny-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.ny-opener { font-size: 1.12rem; color: var(--ny-ink); max-width: 36rem; margin: .5rem auto 0; }
+.ny-note { color: var(--ny-muted); font-size: .92rem; }
+.ny-stats { list-style: none; padding: 0; margin: 1rem 0 .6rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+@media (min-width: 640px) { .ny-stats { grid-template-columns: repeat(4, 1fr); } }
+.ny-stats li { border: 1px solid rgba(246, 216, 138, .28); border-radius: 14px; padding: .6rem .4rem; background: rgba(246, 216, 138, .05); display: grid; gap: .2rem; }
+.ny-stats span { font-size: .78rem; color: var(--ny-muted); letter-spacing: .05em; text-transform: uppercase; }
+.ny-stats strong { font-size: 1.25rem; color: var(--ny-gold-hi); }
+
+.ny-topics { display: grid; gap: .2rem; }
+@media (min-width: 760px) { .ny-topics { grid-template-columns: repeat(3, 1fr); gap: 1rem; } .ny-topics .ny-card { margin: 0; } }
+.ny-topic-icon { color: var(--ny-gold-hi); }
+.ny-disclaimer { font-size: .85rem; color: var(--ny-muted); text-align: center; font-style: italic; margin: 1.2rem auto; max-width: 40rem; }
+.ny-error { border: 1px solid #f08a7a; background: rgba(120, 20, 10, .35); color: #ffd9d1; border-radius: 12px; padding: .7rem .9rem; }
+.ny-how ol { padding-left: 1.2rem; }
+.ny-how li { margin: .35rem 0; }
+.ny-links { text-align: center; margin: 1.5rem 0; color: var(--ny-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-stars, .ny-glyph { animation: none; }
+}

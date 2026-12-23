@@ -11,6 +11,7 @@ import { handleAdmin } from './admin.js';
 import { handleFeedback } from './feedback-route.js';
 import { handleServices } from './services-route.js';
 import { panchangPage, panchangYearPage, festivalsPage, festivalsIndexPage, PANCHANG_YEARS } from './panchang-pages.js';
+import { newYearPage } from './newyear-page.js';
 import { html } from './http.js';
 import * as view from './templates.js';
 import { escapeHtml } from './markdown.js';
@@ -65,6 +66,7 @@ function sitemap(origin, topics) {
     ...MOON_LEAVES.map((m) => ({ loc: origin + '/moon/' + m.slug })),
     ...ANGEL_NUMBERS.map((a) => ({ loc: origin + '/angel-number/' + a.n })),
     { loc: origin + '/sleep' },
+    { loc: origin + '/new-year-2027' },
     { loc: origin + '/pranayama' },
     { loc: origin + '/services' },
     { loc: origin + '/services/join' },
@@ -223,6 +225,9 @@ export default {
     }
     if (parts.length === 1 && parts[0] === 'sleep') {
       return html(view.sleepPage({ origin }));
+    }
+    if (parts.length === 1 && parts[0] === 'new-year-2027') {
+      return html(newYearPage({ origin, dob: url.searchParams.get('dob'), sign: url.searchParams.get('sign') }));
     }
 
     if (parts.length === 1 && parts[0] === 'meditation') {
