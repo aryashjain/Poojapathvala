@@ -21,10 +21,10 @@ test('signFromDate uses the sign start dates, with Capricorn at the year end', (
   assert.equal(key(12, 31), 'capricorn');
 });
 
-test('every sign has a glyph, element and a start date', () => {
+test('every sign has a name, element and a start date', () => {
   assert.equal(SIGNS.length, 12);
   for (const s of SIGNS) {
-    assert.ok(s.glyph && s.name && s.element && s.start.length === 2, s.key);
+    assert.ok(s.name && s.element && s.start.length === 2, s.key);
   }
 });
 
@@ -49,7 +49,27 @@ test('buildReading is deterministic for the same date and sign', () => {
   const a = buildReading({ dob: '1995-07-04', signKey: 'cancer' });
   const b = buildReading({ dob: '1995-07-04', signKey: 'cancer' });
   assert.deepEqual(a, b);
-  assert.ok(a.love && a.career && a.life);
+});
+
+test('each life area has a theme, a detail and a positive step', () => {
+  const r = buildReading({ dob: '1995-07-04', signKey: 'cancer' });
+  for (const area of [r.love, r.career, r.life]) {
+    assert.ok(area.theme.length > 40, 'theme');
+    assert.ok(area.detail.length > 40, 'detail');
+    assert.ok(area.advice.length > 20, 'advice');
+  }
+});
+
+test('readings never use a negative word in the area text', () => {
+  const negative = /\b(bad|worse|fail|loss|lose|lost|danger|crisis|betray|illness|disaster|problem|trouble|struggle|painful)\b/i;
+  for (let i = 0; i < 200; i++) {
+    const dob = `${1920 + (i % 100)}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`;
+    const r = buildReading({ dob });
+    for (const area of [r.love, r.career, r.life]) {
+      assert.doesNotMatch(area.theme + ' ' + area.detail + ' ' + area.advice, negative);
+    }
+    assert.doesNotMatch(r.opener, negative);
+  }
 });
 
 test('buildReading works out the sign from the date when none is chosen', () => {
@@ -83,6 +103,9 @@ test('newYearPage renders a reading for valid input', () => {
   assert.match(html, /Cancer in 2027/);
   assert.match(html, /Love/);
   assert.match(html, /Career/);
+  assert.match(html, /Try this:/);
+  assert.match(html, /<svg class="ny-icon"/);
+  assert.doesNotMatch(html, /[♈-♓]/u);
   assert.match(html, /For fun and reflection only/);
 });
 
